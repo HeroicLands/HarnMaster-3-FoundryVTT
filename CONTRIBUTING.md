@@ -32,11 +32,11 @@ Every change lands through a pull request.
    — e.g. `feat/308_automatic-blind-rolls`, `bug/327_active-effects-attack-ml`.
    Issue-free housekeeping is `chore/<slug>`.
 
-   **Git refuses a commit on `main`.** Hooks in `.githooks/` — `pre-commit`
-   and `pre-merge-commit` — decline it, so the mistake surfaces before the
-   commit exists rather than at push time. `npm install` activates them. To
-   commit on `main` anyway, `git commit --no-verify`; to opt this checkout out
-   entirely, `git config hooks.allowCommitOnMain true`.
+   **Git refuses a commit on `main`, and a commit message that credits an
+   assistant.** The POSIX-shell hooks in `.githooks/` run at `git commit`, and
+   `npm ci` activates them (`git config core.hooksPath .githooks` does the
+   same). To commit on `main` anyway, `git commit --no-verify`; to opt this
+   checkout out, `git config hooks.allowCommitOnMain true`.
 
 3. **Make the change**, keeping it small and focused.
 4. **Declare the release.** Add a changeset — `npm run changeset` — saying
@@ -52,7 +52,7 @@ Every change lands through a pull request.
 **No AI/assistant attribution** in commit messages, pull-request titles or
 bodies, or issues — no `Co-Authored-By:` trailer naming an assistant, and no
 "Generated with Claude Code"-style signature. A committed `commit-msg` hook
-(activated by `npm install`) rejects such commits locally, and the **No
+(activated by `npm ci`) rejects such commits locally, and the **No
 Attribution** check fails any pull request carrying it.
 
 ## Working on the compendium packs
@@ -225,7 +225,7 @@ The suite needs a Foundry container and a seeded world; the setup is in the
 | `changeset:check`   | `changeset status --since=origin/main`                                                   | List the changesets your branch adds relative to `origin/main` and the version bump they produce.                                                                |
 | `changeset:version` | `changeset version`, `package-build changelog group`, then a lockfile-only `npm install` | Apply the pending changesets to the version and changelog. The release workflow runs it in the Version Packages pull request; do not run it in a feature branch. |
 
-`prepare` runs on `npm install` and points git at `.githooks/`.
+`prepare` runs on `npm ci` and points git at `.githooks/`.
 
 ## Releasing
 

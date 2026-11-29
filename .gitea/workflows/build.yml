@@ -22,6 +22,13 @@ permissions:
     contents: read
 
 jobs:
+    githooks:
+        name: Canonical git hooks
+        runs-on: light
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: HeroicLands/.github/actions/githooks@028cfaa520b588cae334f046d3530947a499fae3
+
     # Its own job, and needing no install, so it reports in seconds and reports
     # independently of whether the build passes. The compendium source is the
     # JSON under assets/packs/<name>/; the LevelDB is build output and belongs
