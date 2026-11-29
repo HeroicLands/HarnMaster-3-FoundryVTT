@@ -62,7 +62,6 @@ export class HarnMasterItem extends Item {
             // Handle using Condition Skill for Endurance if it is present
             if (this.name.toLowerCase() === "condition" && this.actor) {
                 this.actor.system.hasCondition = true;
-                this.actor.system.endurance = Math.floor(itemData.masteryLevel / 5) || 1;
             }
 
             // We modify the EML by 5 times the difference between the SB based on base

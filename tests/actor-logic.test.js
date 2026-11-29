@@ -48,6 +48,14 @@ describe("calcEndurance", () => {
         expect(calcEndurance(99, 99, 99, 50)).toBe(10);
     });
 
+    it("rounds a Condition mastery level to the nearest fifth, so the sheet and encumbrance agree", () => {
+        const endurance = calcEndurance(12, 14, 10, 73);
+        expect(endurance).toBe(15);
+        expect(calcEncumbrance(30, 0, endurance).encumbrance).toBe(2);
+        expect(calcEndurance(12, 14, 10, 72)).toBe(14);
+        expect(calcEndurance(12, 14, 10, 2)).toBe(1);
+    });
+
     it("ignores the abilities once a Condition skill is present", () => {
         expect(calcEndurance(1, 1, 1, 100)).toBe(20);
     });
