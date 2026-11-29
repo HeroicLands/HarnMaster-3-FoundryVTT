@@ -37,7 +37,7 @@ permissions:
 
 jobs:
     release:
-        uses: HeroicLands/.github/.gitea/workflows/release-foundry-package.yml@37b1fa7cb6eb63fe6e54531e66a4d0ca61094442 # main
+        uses: HeroicLands/.github/.gitea/workflows/release-foundry-package.yml@e6ae1e7736d7e5857b15d3442b05b2312d0a18f9 # main
         with:
             package-kind: system
         secrets:
