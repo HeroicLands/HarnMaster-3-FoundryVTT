@@ -126,15 +126,18 @@ describe("interpretRoll d6", () => {
         expect(interpretRoll("d6", 10, 8, 3)).toMatchObject({ targetNum: 11, isSuccess: true });
     });
 
-    // The d6 path shares the 5..95 clamp with the d100 path.
-    it("clamps the target to 5..95 like a d100 roll", () => {
+    it("uses the target as it is, without the d100 clamp", () => {
         expect(interpretRoll("d6", 5, 2)).toMatchObject({
-            targetNum: 5,
-            isCapped: true,
-            isSuccess: true,
+            targetNum: 2,
+            isCapped: false,
+            isSuccess: false,
         });
-        expect(interpretRoll("d6", 6, 2).isSuccess).toBe(false);
-        expect(interpretRoll("d6", 90, 120)).toMatchObject({ targetNum: 95, isCapped: true });
+        expect(interpretRoll("d6", 2, 2)).toMatchObject({ targetNum: 2, isSuccess: true });
+        expect(interpretRoll("d6", 90, 120)).toMatchObject({ targetNum: 120, isCapped: false });
+    });
+
+    it("still clamps a d100 target of 2 to 5", () => {
+        expect(interpretRoll("d100", 5, 2)).toMatchObject({ targetNum: 5, isCapped: true });
     });
 });
 

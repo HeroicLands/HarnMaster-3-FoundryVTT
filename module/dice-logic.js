@@ -6,8 +6,8 @@
  */
 
 /**
- * Clamp a target number to 5..95, so a roll always has a 5% chance of success
- * and a 5% chance of failure.
+ * Clamp a d100 target number to 5..95, so a roll always has a 5% chance of
+ * success and a 5% chance of failure. A d6 target is not clamped.
  *
  * @param {number} baseTarget - Target number with any modifier already applied.
  * @returns {number}
@@ -21,7 +21,7 @@ export function clampTarget(baseTarget) {
  *
  * The modifier applies to the target, not to the roll. A d100 roll is critical
  * when the total is a multiple of 5; a d6 roll is never critical. The clamp to
- * 5..95 applies to both die types.
+ * 5..95 applies to a d100 target only; a d6 target is used as it is.
  *
  * @param {"d6"|"d100"} diceType
  * @param {number} rollTotal - The die roll total.
@@ -31,7 +31,7 @@ export function clampTarget(baseTarget) {
  */
 export function interpretRoll(diceType, rollTotal, target, modifier = 0) {
     const baseTargetNum = target + modifier;
-    const targetNum = clampTarget(baseTargetNum);
+    const targetNum = diceType === "d100" ? clampTarget(baseTargetNum) : baseTargetNum;
     const isCapped = baseTargetNum !== targetNum;
 
     if (diceType === "d100") {

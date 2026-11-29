@@ -51,7 +51,7 @@ export function dodgeTargetEml(dodgeEml, type, weaponName) {
 
 /**
  * The dodge EML after the defender's additional modifier, before the roll
- * clamps it to the 5 to 95 range every test uses.
+ * clamps it to the 5 to 95 range every d100 test uses.
  *
  * @param {number} dodgeEml The defender's full dodge EML
  * @param {string} type Type of attack: "melee" or "missile"
