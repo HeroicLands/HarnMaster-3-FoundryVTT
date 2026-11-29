@@ -62,15 +62,29 @@ The packs are **committed JSON**, one file per document, under
 from Markdown — `assets/content/` holds one note, and it is not a pack document
 (see [The package homepage](#the-package-homepage)).
 
-The comfortable loop is to edit inside Foundry and extract the result:
+The comfortable loop is to edit inside Foundry and extract the result.
+`npm run build:unpackdb` does not read Foundry's data directory: it extracts the
+LevelDB packs in `build/stage/packs/<name>/` and **replaces** the whole
+`assets/packs/<name>/` directory with the result, deleting any file there that
+the extraction does not write. Foundry's edits therefore have to be copied into
+`build/stage/packs/` first.
 
 ```bash
 npm run build:local      # build everything into build/stage/
-npm run deploy:dev       # install that into your Foundry data directory
-#   ... edit the compendium in Foundry, then:
-npm run build:unpackdb   # extract the packs back to assets/packs/*/
+npm run deploy:dev       # install the stage into $FOUNDRYVTT_DEV_DATA/Data/systems/hm3/
+#   ... edit the compendium in Foundry, then close the world so Foundry
+#   flushes the packs, and copy each edited installed pack over its staged copy:
+cp -R "$FOUNDRYVTT_DEV_DATA/Data/systems/hm3/packs/items/." build/stage/packs/items/
+cp -R "$FOUNDRYVTT_DEV_DATA/Data/systems/hm3/packs/system-help/." build/stage/packs/system-help/
+npm run build:unpackdb   # extract build/stage/packs/<name>/ into assets/packs/<name>/
 git diff                 # review what actually changed
 ```
+
+The extraction covers every declared pack (`items` and `system-help`), so copy
+both: a pack left as built extracts back to its committed JSON, and a pack
+missing from `build/stage/packs/` stops the script with an error naming
+`npm run build:compiledb`. Running `build:compiledb` (or any build) after the
+copy overwrites it, so extract before rebuilding.
 
 Round-tripping without editing produces no diff, so anything `git diff` shows is
 a change you made. Editing the JSON by hand is equally valid for small fixes.
@@ -114,7 +128,104 @@ The authored content tree contains only the homepage, so the site publishes that
 **The loadable system is `build/stage/`, not the repository root.** `system.json`
 is generated, the styles are compiled, and the packs are built — none of those
 exist in the checkout. Point Foundry at the stage, or use `npm run deploy:dev`,
-which installs it into the data directory named by `HM3_*`/`FOUNDRYVTT_DEV_DATA`.
+which installs it into the data directory named by `FOUNDRYVTT_DEV_DATA`.
+
+## Command reference
+
+Every script is run as `npm run <name>`; arguments for the underlying command
+go after `--`. Scripts that are one `package-build` command are described in
+the [package-build command manual](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md),
+which holds the options and exit codes. This table says what each script runs
+and when to reach for it.
+
+### Build
+
+| Script               | Runs                                                                                                                     | Use it to                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build`              | `npm ci && npm run build:noci`                                                                                           | Build from a clean install of the locked dependencies, as CI does.                                                                                                                                                                 |
+| `build:local`        | `npm i && npm run build:noci`                                                                                            | Build while you work; this is the check a pull request needs. See [Making a change](#making-a-change).                                                                                                                             |
+| `build:noci`         | `run-s build:stage-reset build:assemble`                                                                                 | Rebuild `build/stage/` without touching `node_modules`. The steps are in the table below.                                                                                                                                          |
+| `clean`              | [`package-build clean`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-clean)     | Remove build output. `npm run clean -- --distclean` also removes `node_modules`.                                                                                                                                                   |
+| `build:site`         | `run-s build:deps && package-build site build`                                                                           | Render the package homepage into `build/site/`. See [The package homepage](#the-package-homepage). Manual: [`site build`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-site-build).       |
+| `serve:site`         | `run-s build:deps && package-build site serve`                                                                           | Preview the package homepage in a browser. Manual: [`site serve`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-site-serve).                                                               |
+| `watch:css`          | `sass --load-path=scss --watch scss/hm3.scss build/stage/css/hm3.css`                                                    | Recompile the stylesheet on every save.                                                                                                                                                                                            |
+| `build:unpackdb`     | `node utils/unpack-packs.mjs`                                                                                            | Extract the packs in `build/stage/packs/<name>/` into `assets/packs/<name>/`, replacing that directory. Copy edited installed packs into the stage first; see [Working on the compendium packs](#working-on-the-compendium-packs). |
+| `build:pack-release` | [`package-build release`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-release) | Zip the built stage into the release archive. The release workflow runs it after `build`; run it by hand only to inspect the archive a release would publish.                                                                      |
+
+The steps of `build:noci`, in order. Each runs on its own with
+`npm run <name>`, which is how to diagnose one that fails.
+
+| Step | Script                | Runs                                                                                             | Manual or tool                                                                                                              |
+| ---- | --------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `build:stage-reset`   | `package-build stage reset`                                                                      | [`stage reset`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-stage-reset)          |
+| 2    | `build:assemble`      | The five scripts below, in parallel (`run-p`)                                                    |                                                                                                                             |
+| 2a   | `build:css`           | `sass --load-path=scss scss/hm3.scss build/stage/css/hm3.css`                                    | [Sass](https://sass-lang.com/documentation/cli/dart-sass/)                                                                  |
+| 2b   | `build:content-index` | `package-build content-index`                                                                    | [`content-index`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-content-index-root) |
+| 2c   | `build:stage-assets`  | `build:schema`, then `build:assets` (`run-s`)                                                    |                                                                                                                             |
+|      | `build:schema`        | `package-build schema`                                                                           | [`schema`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-schema)                    |
+|      | `build:assets`        | `package-build assets`                                                                           | [`assets`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-assets)                    |
+| 2d   | `build:stage-packs`   | `build:compiledb`, then `lint:roundtrip` (`run-s`)                                               |                                                                                                                             |
+|      | `build:compiledb`     | `node utils/compile-packs.mjs`: compiles `assets/packs/<name>/` into `build/stage/packs/<name>/` | [Working on the compendium packs](#working-on-the-compendium-packs)                                                         |
+|      | `lint:roundtrip`      | `node utils/check-pack-roundtrip.mjs`                                                            | [Working on the compendium packs](#working-on-the-compendium-packs)                                                         |
+| 2e   | `build:system`        | `package-build manifest`                                                                         | [`manifest`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-manifest)                |
+
+`build:deps` (`package-build deps fetch`) is not a step of `build:noci`. It
+fills the caches a build resolves other packages through, and only `build:site`
+and `serve:site` run it, first. Run it by itself to refresh those caches. Manual:
+[`deps fetch`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-deps-fetch).
+
+### Lint and format
+
+| Script              | Runs                                                                                                                                   | Use it to                                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint`              | In parallel: `lint:format`, `lint:markdown`, `lint:addresses`, `lint:content-links`, `lint:lang`, `lint:packs`                         | Run every lint check CI runs, in parallel. CI runs the `lint:*` steps separately; locally run `npm run lint` rather than the individual steps. |
+| `format`            | [`package-build format --write`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-format-paths)   | Rewrite unformatted files in place with the shared Prettier configuration. Run it before committing. `lint:format` only reports.               |
+| `lint:markdown:fix` | [`package-build markdown --fix`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-markdown-paths) | Apply the fixes markdownlint can make, then report what remains.                                                                               |
+| `lint:roundtrip`    | `node utils/check-pack-roundtrip.mjs`                                                                                                  | Check that `assets/packs/` matches what the extractor writes. See [Working on the compendium packs](#working-on-the-compendium-packs).         |
+
+### Test
+
+| Script          | Runs                    | Use it to                                  |
+| --------------- | ----------------------- | ------------------------------------------ |
+| `test`          | `vitest run`            | Run the unit tests once.                   |
+| `test:watch`    | `vitest`                | Rerun the affected unit tests as you edit. |
+| `test:coverage` | `vitest run --coverage` | Run the unit tests and report coverage.    |
+
+### End-to-end suite
+
+The suite needs a Foundry container and a seeded world; the setup is in the
+[end-to-end README](cypress/README.md).
+
+| Script      | Runs                                                                                                                         | Use it to                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `e2e:seed`  | [`package-build e2e seed`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-e2e-action) | Write the disposable world.                                                                                                    |
+| `e2e:full`  | `package-build e2e run`                                                                                                      | Deploy, reseed, recreate the container and run the whole suite.                                                                |
+| `e2e:open`  | `package-build e2e open`                                                                                                     | Take the same from-scratch path as `e2e:full`, then open the interactive Cypress runner.                                       |
+| `e2e:fast`  | `package-build e2e fast`                                                                                                     | Rebuild, deploy and rerun without tearing the world down.                                                                      |
+| `e2e:sweep` | `package-build e2e sweep`                                                                                                    | Repeat the full run against a Foundry build the repository does not pin; the build is required: `npm run e2e:sweep -- 14.367`. |
+
+### Containers
+
+| Script           | Runs                                                                                                                                           | Use it to                                                                                                                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `container:test` | [`package-build container test`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-container-stage-action) | Control the `test` stage's Foundry container (`FOUNDRYVTT_TEST_DATA` names its data directory). Name the action after `--`: `npm run container:test -- status`, `start`, `stop`, `restart`, `recreate`, `rm`, `logs` or `pull`. |
+
+### Deploy
+
+| Script       | Runs                                                                                                                             | Use it to                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `push:dev`   | [`package-build deploy dev`](https://github.com/HeroicLands/package-build/blob/main/docs/commands.md#package-build-deploy-stage) | Install the already built stage into the Foundry data directory named by `FOUNDRYVTT_DEV_DATA`, a local path or a `user@host:/path` SFTP target. `.env.local` and `.env` are read first and an exported shell variable works equally. With the variable unset it exits 1 with `No destination configured for stage 'dev'. Set FOUNDRYVTT_DEV_DATA`. |
+| `deploy:dev` | `build:local`, then `push:dev`                                                                                                   | Run `build:local`, then `push:dev`, in one step. See [Running the system locally](#running-the-system-locally).                                                                                                                                                                                                                                     |
+
+### Changesets
+
+| Script              | Runs                                                                                     | Use it to                                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `changeset`         | `changeset`                                                                              | Add the changeset a change declares. See [Making a change](#making-a-change).                                                                                    |
+| `changeset:check`   | `changeset status --since=origin/main`                                                   | List the changesets your branch adds relative to `origin/main` and the version bump they produce.                                                                |
+| `changeset:version` | `changeset version`, `package-build changelog group`, then a lockfile-only `npm install` | Apply the pending changesets to the version and changelog. The release workflow runs it in the Version Packages pull request; do not run it in a feature branch. |
+
+`prepare` runs on `npm install` and points git at `.githooks/`.
 
 ## Releasing
 
