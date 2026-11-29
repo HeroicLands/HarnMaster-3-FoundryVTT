@@ -221,6 +221,17 @@ export function outnumberedModifier(outnumbered) {
 }
 
 /**
+ * The attack modifier for an aim: 10 off for a High or Low aim, none for Mid
+ * or when no aim is chosen.
+ *
+ * @param {string|null|undefined} aim - The chosen aim: "High", "Mid" or "Low".
+ * @returns {number} Zero or -10.
+ */
+export function aimModifier(aim) {
+    return aim === "High" || aim === "Low" ? -10 : 0;
+}
+
+/**
  * The weapon with the greatest impact in any aspect. The first of equals wins,
  * and a weapon whose impacts are all below 0 never wins.
  *

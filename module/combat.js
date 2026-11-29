@@ -1,6 +1,7 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import { weaponAspects } from "./dice-logic.js";
 import {
+    aimModifier,
     dodgeModifiedEml,
     dodgeTargetEml,
     highestImpactWeapon,
@@ -472,12 +473,12 @@ async function attackDialog(options) {
 
                 const addlModifier =
                     (form.addlModifier ? parseInt(form.addlModifier.value) : 0) +
-                    (form.aim?.value !== "Mid" ? -10 : 0);
+                    aimModifier(form.aim?.value);
                 const result = {
                     weapon: options.weapon,
                     aspect: form.weaponAspect ? form.weaponAspect.value : null,
                     aim: form.aim ? form.aim.value : null,
-                    addlModifier: form.addlModifier ? parseInt(form.addlModifier.value) : 0,
+                    addlModifier,
                     range: formRange,
                     rangeExceedsExtreme: dialogOptions.rangeExceedsExtreme,
                     impactMod: 0,

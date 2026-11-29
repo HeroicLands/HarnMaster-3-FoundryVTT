@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+    aimModifier,
     combatOutcome,
     diceFormula,
     highestImpactWeapon,
@@ -59,6 +60,19 @@ describe("rollResultCode", () => {
         expect(rollResultCode({ isCritical: true, isSuccess: false })).toBe("cf");
         expect(rollResultCode({ isCritical: false, isSuccess: true })).toBe("ms");
         expect(rollResultCode({ isCritical: false, isSuccess: false })).toBe("mf");
+    });
+});
+
+describe("aimModifier", () => {
+    it("costs 10 for a High or Low aim", () => {
+        expect(aimModifier("High")).toBe(-10);
+        expect(aimModifier("Low")).toBe(-10);
+    });
+
+    it("costs nothing for a Mid aim or no aim", () => {
+        expect(aimModifier("Mid")).toBe(0);
+        expect(aimModifier(null)).toBe(0);
+        expect(aimModifier(undefined)).toBe(0);
     });
 });
 
