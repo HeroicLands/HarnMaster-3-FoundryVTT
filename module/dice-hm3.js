@@ -215,7 +215,6 @@ export class DiceHM3 {
 
         const chatTemplateData = {
             type: roll.type,
-            type: rollData.type,
             title: rollData.label,
             origTarget: rollData.target,
             modifier: Math.abs(roll.modifier),
