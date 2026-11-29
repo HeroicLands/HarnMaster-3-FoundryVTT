@@ -804,10 +804,7 @@ export async function dodgeResume(
     const effDML = dodgeTargetEml(defToken.actor.system.dodge, type, weaponName);
 
     // The outnumbered penalty pre-fills the dialog's modifier, as for Block.
-    let outnumberedMod = 0;
-    if (defToken.actor?.system?.eph?.outnumbered > 1) {
-        outnumberedMod = Math.floor((defToken.actor.system.eph.outnumbered - 1) * -10);
-    }
+    const outnumberedMod = outnumberedModifier(defToken.actor?.system?.eph?.outnumbered);
 
     const dialogResult = await selectWeaponDialog({
         name: defToken.name,

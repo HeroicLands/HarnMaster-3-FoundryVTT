@@ -91,7 +91,9 @@ describe("outnumberedModifier", () => {
 
     it("counts only whole attackers beyond the first", () => {
         expect(outnumberedModifier(1.5)).toBe(0);
+        expect(outnumberedModifier(1.25)).toBe(0);
         expect(outnumberedModifier(2.9)).toBe(-10);
+        expect(outnumberedModifier(3.5)).toBe(-20);
     });
 });
 
