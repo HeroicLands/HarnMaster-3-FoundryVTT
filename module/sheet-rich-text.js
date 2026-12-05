@@ -4,6 +4,7 @@ const watched = new WeakSet();
 const discarding = new WeakSet();
 const pending = new WeakMap();
 const frozen = new WeakMap();
+const sourceBaselines = new WeakMap();
 const sourceSelector = ":scope > .source-editor";
 
 function allEditors(sheet) {
@@ -16,12 +17,27 @@ function currentField(sheet, editor) {
     return sheet.document.system[editor.name.slice("system.".length)] ?? "";
 }
 
+function draftValue(editor) {
+    return editor.querySelector(sourceSelector)?.value ?? editor.value;
+}
+
+function isDirty(editor, baseline) {
+    const source = editor.querySelector(sourceSelector);
+    if (source && !sourceBaselines.has(source)) {
+        throw new Error("The HTML source editor is opening; try again.");
+    }
+    return (
+        editor.value !== baseline.editorValue ||
+        (source && source.value !== sourceBaselines.get(source))
+    );
+}
+
 function conflict(sheet, editor, baseline) {
     const current = currentField(sheet, editor);
     return (
         current !== baseline.documentValue &&
-        editor.value !== baseline.editorValue &&
-        current !== editor.value
+        isDirty(editor, baseline) &&
+        current !== draftValue(editor)
     );
 }
 
@@ -42,14 +58,69 @@ export function watchRichText(sheet) {
                 documentValue: editor.dataset.originalValue ?? "",
             });
         });
-        editor.addEventListener("save", (event) => {
+        const observeSource = () => {
+            const source = editor.querySelector(sourceSelector);
+            if (source && !sourceBaselines.has(source)) sourceBaselines.set(source, source.value);
+        };
+        if (typeof MutationObserver !== "undefined") {
+            new MutationObserver(observeSource).observe(editor, { childList: true });
+        }
+        const save = (event) => {
             if (discarding.has(editor)) return;
-            const baseline = baselines.get(editor);
-            if (baseline && conflict(sheet, editor, baseline)) {
-                event.preventDefault();
-                warning();
-            }
-        });
+            event.preventDefault();
+            event.stopImmediatePropagation?.();
+            void saveEditor(sheet, editor);
+        };
+        editor.addEventListener("save", save);
+        editor.addEventListener(
+            "click",
+            (event) => {
+                if (event.target.closest?.('button[data-action="save"]')) save(event);
+            },
+            true,
+        );
+        editor.addEventListener(
+            "keydown",
+            (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s")
+                    save(event);
+            },
+            true,
+        );
+    }
+}
+
+async function saveEditor(sheet, editor) {
+    if (pending.has(sheet)) return;
+    const baseline = baselines.get(editor);
+    if (!baseline) {
+        ui.notifications.warn("The text editor is opening; try saving again.");
+        return;
+    }
+    try {
+        if (conflict(sheet, editor, baseline)) {
+            warning();
+            return;
+        }
+        const value = draftValue(editor);
+        if (!isDirty(editor, baseline)) return;
+        freeze(sheet, allEditors(sheet));
+        const saving = Promise.resolve().then(() =>
+            sheet.document.update({ [editor.name]: value }),
+        );
+        pending.set(sheet, saving);
+        await saving;
+        if (currentField(sheet, editor) !== value) throw new Error("Text update was cancelled.");
+        baselines.set(editor, { editorValue: editor.value, documentValue: value });
+        const source = editor.querySelector(sourceSelector);
+        if (source) sourceBaselines.set(source, source.value);
+        ui.notifications.info("Text saved.");
+    } catch (error) {
+        console.error(error);
+        ui.notifications.error("Could not save the text; your draft is still open.");
+    } finally {
+        pending.delete(sheet);
+        thaw(sheet);
     }
 }
 
@@ -189,8 +260,7 @@ export async function waitForRichTextBeforeClose(sheet) {
             if (!baseline)
                 throw new Error("The text editor is opening; try closing the sheet again.");
             if (conflict(sheet, editor, baseline)) conflicting = true;
-            if (editor.querySelector(sourceSelector) || editor.value !== baseline.editorValue)
-                dirty.push(editor);
+            if (isDirty(editor, baseline)) dirty.push(editor);
         }
         if (conflicting) {
             const discard = await foundry.applications.api.DialogV2.confirm({
@@ -203,7 +273,9 @@ export async function waitForRichTextBeforeClose(sheet) {
             if (discard !== true) throw new Error("The sheet remains open with your drafts.");
             for (const editor of open) discarding.add(editor);
         } else if (dirty.length) {
-            const values = Object.fromEntries(dirty.map((editor) => [editor.name, editor.value]));
+            const values = Object.fromEntries(
+                dirty.map((editor) => [editor.name, draftValue(editor)]),
+            );
             await sheet.document.update(values);
             for (const [name, value] of Object.entries(values)) {
                 if (sheet.document.system[name.slice("system.".length)] !== value) {

@@ -201,6 +201,15 @@ describe("esoteric edit controls", () => {
             querySelector: () => editor.source,
             addEventListener: vi.fn((type, callback) => listeners.set(type, callback)),
         };
+        let source = null;
+        Object.defineProperty(editor, "source", {
+            get: () => source,
+            set: (value) => {
+                source = value;
+                editor.sourceChanged?.();
+            },
+            configurable: true,
+        });
         return { editor, listeners };
     }
 
@@ -218,6 +227,14 @@ describe("esoteric edit controls", () => {
             element: { querySelectorAll: () => editors },
             document,
             render: vi.fn(() => new Promise(() => {})),
+        };
+        globalThis.MutationObserver = class {
+            constructor(callback) {
+                this.callback = callback;
+            }
+            observe(editor) {
+                editor.sourceChanged = this.callback;
+            }
         };
         watchRichText(sheet);
         field.listeners.get("open")();
@@ -373,13 +390,49 @@ describe("esoteric edit controls", () => {
 
     it("saves an open HTML source draft before close", async () => {
         const { sheet, document, editor } = editorFixture();
-        editor.source = { value: "source draft" };
-        editor.value = editor.source.value;
+        editor.source = { value: "old" };
+        editor.source.value = "source draft";
         editor.isDirty = () => false;
         await waitForRichTextBeforeClose(sheet);
         expect(document.update).toHaveBeenCalledWith({ "system.description": "source draft" });
         expect(document.system.description).toBe("source draft");
     });
+
+    it("does not overwrite remote text when an unchanged source editor is open", async () => {
+        const { sheet, document, editor } = editorFixture();
+        editor.source = { value: "formatted old" };
+        document.system.description = "remote edit";
+        await waitForRichTextBeforeClose(sheet);
+        expect(document.update).not.toHaveBeenCalled();
+        expect(document.system.description).toBe("remote edit");
+    });
+
+    it.each(["cancelled", "rejected"])(
+        "keeps a source draft open when an explicit save is %s",
+        async (result) => {
+            const { document, editor, listeners } = editorFixture();
+            globalThis.ui = { notifications: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } };
+            editor.source = { value: "old" };
+            editor.source.value = "source draft";
+            document.update =
+                result === "cancelled" ?
+                    vi.fn(async () => {})
+                :   vi.fn(async () => {
+                        throw new Error("failed");
+                    });
+            const event = {
+                target: { closest: () => true },
+                preventDefault: vi.fn(),
+                stopImmediatePropagation: vi.fn(),
+            };
+            listeners.get("click")(event);
+            expect(event.preventDefault).toHaveBeenCalledOnce();
+            await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalled());
+            expect(editor.source.value).toBe("source draft");
+            expect(editor.open).toBe(true);
+            expect(editor.inert).toBe(false);
+        },
+    );
 
     it("keeps the draft and editor available when its close-time save is cancelled", async () => {
         const { sheet, document, editor, listeners } = editorFixture();
