@@ -178,12 +178,11 @@ Releases are cut by CI from changesets, not by hand. See
 
 # Credits
 
-The following images were taken from [The Noun Project](https://thenounproject.com/) and [Game-Icons](https://game-icons.net/) under the Creative Commons (CC BY 3.0) license:
+The following images were taken from [The Noun Project](https://thenounproject.com/) and [Game-Icons](https://game-icons.net/) under the [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) license:
 
 - Agriculture by Made
 - Anvil by Nico Ilk
 - Arrow by Kitty_Keks
-- Awareness by Max Hancock
 - Axe by Deemak Daksina
 - Circle by Prime Icons
 - Club by Natalia
@@ -200,7 +199,6 @@ The following images were taken from [The Noun Project](https://thenounproject.c
 - Law by Denis Shumaylov
 - Love by Adrien Coquet
 - Masonry by IconMark
-- Mining by art shop
 - Mummy by Eucalyp
 - Muscle by Kieu Thi Kim Cuong
 - Pegasus by IconMark
@@ -216,7 +214,6 @@ The following images were taken from [The Noun Project](https://thenounproject.c
 - Stones by Mayur Bhat
 - Swimming by Atif Arshad
 - Sword by Kamal
-- Telepathy by Adrien Coquet
 - Throw by Jakob Vogel
 - Throw by Jakob Vogel
 - Tree by kareemov1000
@@ -231,7 +228,6 @@ The following images were taken from [The Noun Project](https://thenounproject.c
 - alchemy by Matthias Hartmann
 - astrology by abderraouf omara
 - brewery by Made x Made
-- caduceus by Minh Do
 - cattle by Gleb Khorunzhiy
 - ceramics by Made
 - dagger by iconcheese
@@ -268,13 +264,11 @@ The following images were taken from [The Noun Project](https://thenounproject.c
 - weather by Creative Mania
 - whip by lastspark
 - woodworker by Pham Duy Phuong Hung
-- Coins by Vectors Market
 - sack by Andrejs Kirma
 - Torch by Pixelicatom
 - Candle by Martin
 - boxes by Sarah
 - lance by parkjisun
-- Trident by Yohann
 - Injury by HAMEL KHALED
 - break by ibrandify
 - hit by Guilherme Furtado
@@ -290,6 +284,314 @@ A number of icons were also produced by:
 - lorc
 - skol
 - willdabeast
+
+## Game-Icons artwork
+
+The following icons are adapted from [Game-Icons](https://game-icons.net/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Except for Sling, the icons have a black foreground on a transparent background; their source drawings are white on black. Sling preserves the source colors and differs in its SVG wrapper and display sizing. The names link to the exact source drawings.
+
+| Shipped icon             | Original drawing                                                                                                                              | Creator     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `abbotmeeple.svg`        | [abbot-meeple](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/abbot-meeple.svg)                 | Delapouite  |
+| `abdominalarmor.svg`     | [abdominal-armor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/abdominal-armor.svg)           | Delapouite  |
+| `acrobatic.svg`          | [acrobatic](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/acrobatic.svg)                      | DarkZaitzev |
+| `ages.svg`               | [ages](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/ages.svg)                                 | Delapouite  |
+| `anatomy.svg`            | [anatomy](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/anatomy.svg)                                 | Lorc        |
+| `anchor.svg`             | [anchor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/anchor.svg)                                   | Lorc        |
+| `anvilimpact.svg`        | [anvil-impact](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/anvil-impact.svg)                       | Lorc        |
+| `armbandage.svg`         | [arm-bandage](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/arm-bandage.svg)                   | Delapouite  |
+| `armorvest.svg`          | [armor-vest](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/armor-vest.svg)                           | Lorc        |
+| `armsling.svg`           | [arm-sling](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/arm-sling.svg)                       | Delapouite  |
+| `arrowed.svg`            | [arrowed](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/arrowed.svg)                                 | Lorc        |
+| `atlas.svg`              | [atlas](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/atlas.svg)                               | Delapouite  |
+| `aura.svg`               | [aura](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/aura.svg)                                       | Lorc        |
+| `awareness.svg`          | [awareness](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/awareness.svg)                             | Lorc        |
+| `backpain.svg`           | [back-pain](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/back-pain.svg)                             | Lorc        |
+| `backstab.svg`           | [backstab](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/backstab.svg)                               | Lorc        |
+| `backup.svg`             | [backup](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/backup.svg)                                   | Lorc        |
+| `bandageroll.svg`        | [bandage-roll](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bandage-roll.svg)                       | Lorc        |
+| `barbute.svg`            | [barbute](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/barbute.svg)                                 | Lorc        |
+| `battleaxe.svg`          | [battle-axe](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/battle-axe.svg)                           | Lorc        |
+| `beamsaura.svg`          | [beams-aura](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/beams-aura.svg)                           | Lorc        |
+| `bellshield.svg`         | [bell-shield](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bell-shield.svg)                         | Lorc        |
+| `biceps.svg`             | [biceps](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/biceps.svg)                             | Delapouite  |
+| `blackknighthelm.svg`    | [black-knight-helm](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/black-knight-helm.svg)       | Delapouite  |
+| `blacksmith.svg`         | [blacksmith](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/blacksmith.svg)                     | Delapouite  |
+| `boatfishing.svg`        | [boat-fishing](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/boat-fishing.svg)                 | Delapouite  |
+| `bodybalance.svg`        | [body-balance](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/body-balance.svg)                 | Delapouite  |
+| `bodyheight.svg`         | [body-height](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/body-height.svg)                   | Delapouite  |
+| `bodyswapping.svg`       | [body-swapping](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/body-swapping.svg)                     | Lorc        |
+| `bolas.svg`              | [bolas](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bolas.svg)                                     | Lorc        |
+| `boneknife.svg`          | [bone-knife](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bone-knife.svg)                           | Lorc        |
+| `bookcover.svg`          | [book-cover](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/book-cover.svg)                           | Lorc        |
+| `boots.svg`              | [boots](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/boots.svg)                                     | Lorc        |
+| `bottlevapors.svg`       | [bottle-vapors](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bottle-vapors.svg)                     | Lorc        |
+| `bowman.svg`             | [bowman](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bowman.svg)                                   | Lorc        |
+| `bracer.svg`             | [bracer](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/bracer.svg)                             | Delapouite  |
+| `braindump.svg`          | [brain-dump](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/brain-dump.svg)                     | Delapouite  |
+| `brandybottle.svg`       | [brandy-bottle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/brandy-bottle.svg)                     | Lorc        |
+| `breastplate.svg`        | [breastplate](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/breastplate.svg)                         | Lorc        |
+| `brickpile.svg`          | [brick-pile](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/brick-pile.svg)                     | Delapouite  |
+| `brickwall.svg`          | [brick-wall](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/brick-wall.svg)                     | Delapouite  |
+| `brightexplosion.svg`    | [bright-explosion](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bright-explosion.svg)               | Lorc        |
+| `broaddagger.svg`        | [broad-dagger](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/broad-dagger.svg)                       | Lorc        |
+| `bubblingflask.svg`      | [bubbling-flask](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/bubbling-flask.svg)                   | Lorc        |
+| `buffalohead.svg`        | [buffalo-head](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/buffalo-head.svg)                 | Delapouite  |
+| `burningdot.svg`         | [burning-dot](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/burning-dot.svg)                         | Lorc        |
+| `burningmeteor.svg`      | [burning-meteor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/burning-meteor.svg)                   | Lorc        |
+| `caduceus.svg`           | [caduceus](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/caduceus.svg)                         | Delapouite  |
+| `campcookingpot.svg`     | [camp-cooking-pot](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/camp-cooking-pot.svg)         | Delapouite  |
+| `campfire.svg`           | [campfire](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/campfire.svg)                               | Lorc        |
+| `candleflame.svg`        | [candle-flame](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/candle-flame.svg)                       | Lorc        |
+| `candleholder.svg`       | [candle-holder](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/candle-holder.svg)                     | Lorc        |
+| `cartwheel.svg`          | [cartwheel](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cartwheel.svg)                             | Lorc        |
+| `cash.svg`               | [cash](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cash.svg)                                       | Lorc        |
+| `cauldron.svg`           | [cauldron](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cauldron.svg)                               | Lorc        |
+| `cavalry.svg`            | [cavalry](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/cavalry.svg)                           | Delapouite  |
+| `caveman.svg`            | [caveman](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/caveman.svg)                           | Delapouite  |
+| `celebrationfire.svg`    | [celebration-fire](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/celebration-fire.svg)               | Lorc        |
+| `centaur.svg`            | [centaur](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/centaur.svg)                           | Delapouite  |
+| `ceremonialmask.svg`     | [ceremonial-mask](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/ceremonial-mask.svg)           | Delapouite  |
+| `chainmail.svg`          | [chain-mail](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/willdabeast/chain-mail.svg)                    | Willdabeast |
+| `chalkoutlinemurder.svg` | [chalk-outline-murder](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/chalk-outline-murder.svg) | Delapouite  |
+| `character.svg`          | [character](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/character.svg)                       | Delapouite  |
+| `chemicaldrop.svg`       | [chemical-drop](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/chemical-drop.svg)                     | Lorc        |
+| `chestarmor.svg`         | [chest-armor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/chest-armor.svg)                   | Delapouite  |
+| `closedbarbute.svg`      | [closed-barbute](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/closed-barbute.svg)             | Delapouite  |
+| `cobweb.svg`             | [cobweb](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cobweb.svg)                                   | Lorc        |
+| `coilingcurl.svg`        | [coiling-curl](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/coiling-curl.svg)                       | Lorc        |
+| `coins.svg`              | [coins](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/coins.svg)                               | Delapouite  |
+| `coma.svg`               | [coma](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/coma.svg)                                       | Lorc        |
+| `concentrationorb.svg`   | [concentration-orb](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/concentration-orb.svg)             | Lorc        |
+| `confrontation.svg`      | [confrontation](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/confrontation.svg)               | Delapouite  |
+| `conqueror.svg`          | [conqueror](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/conqueror.svg)                       | Delapouite  |
+| `contortionist.svg`      | [contortionist](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/contortionist.svg)               | Delapouite  |
+| `convict.svg`            | [convict](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/convict.svg)                           | Delapouite  |
+| `convince.svg`           | [convince](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/convince.svg)                         | Delapouite  |
+| `cook.svg`               | [cook](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/cook.svg)                                 | Delapouite  |
+| `cookingpot.svg`         | [cooking-pot](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/cooking-pot.svg)                   | Delapouite  |
+| `cornerexplosion.svg`    | [corner-explosion](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/corner-explosion.svg)               | Lorc        |
+| `crestedhelmet.svg`      | [crested-helmet](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crested-helmet.svg)                   | Lorc        |
+| `crossedaxes.svg`        | [crossed-axes](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crossed-axes.svg)                       | Lorc        |
+| `crossedswords.svg`      | [crossed-swords](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crossed-swords.svg)                   | Lorc        |
+| `crossmark.svg`          | [cross-mark](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cross-mark.svg)                           | Lorc        |
+| `crystalwand.svg`        | [crystal-wand](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crystal-wand.svg)                       | Lorc        |
+| `cultist.svg`            | [cultist](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cultist.svg)                                 | Lorc        |
+| `curlingvines.svg`       | [curling-vines](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/curling-vines.svg)                     | Lorc        |
+| `curlymask.svg`          | [curly-mask](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/curly-mask.svg)                           | Lorc        |
+| `daemonskull.svg`        | [daemon-skull](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/daemon-skull.svg)                       | Lorc        |
+| `deadlystrike.svg`       | [deadly-strike](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/deadly-strike.svg)                     | Lorc        |
+| `deertrack.svg`          | [deer-track](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/deer-track.svg)                     | Delapouite  |
+| `despair.svg`            | [despair](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/despair.svg)                                 | Lorc        |
+| `digdug.svg`             | [dig-dug](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/dig-dug.svg)                                 | Lorc        |
+| `distraction.svg`        | [distraction](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/distraction.svg)                  | DarkZaitzev |
+| `dodging.svg`            | [dodging](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/dodging.svg)                                 | Lorc        |
+| `dorsalscales.svg`       | [dorsal-scales](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/dorsal-scales.svg)                     | Lorc        |
+| `doublefacemask.svg`     | [double-face-mask](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/double-face-mask.svg)               | Lorc        |
+| `doubleringedorb.svg`    | [double-ringed-orb](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/double-ringed-orb.svg)             | Lorc        |
+| `dramamasks.svg`         | [drama-masks](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/drama-masks.svg)                         | Lorc        |
+| `duality.svg`            | [duality](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/duality.svg)                                 | Lorc        |
+| `egyptianwalk.svg`       | [egyptian-walk](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/egyptian-walk.svg)               | Delapouite  |
+| `elbowpad.svg`           | [elbow-pad](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/elbow-pad.svg)                       | Delapouite  |
+| `embrassedenergy.svg`    | [embrassed-energy](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/embrassed-energy.svg)               | Lorc        |
+| `emerald.svg`            | [emerald](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/emerald.svg)                                 | Lorc        |
+| `energyarrow.svg`        | [energy-arrow](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/energy-arrow.svg)                       | Lorc        |
+| `enrage.svg`             | [enrage](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/enrage.svg)                             | Delapouite  |
+| `entangledtyphoon.svg`   | [entangled-typhoon](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/entangled-typhoon.svg)             | Lorc        |
+| `explosionrays.svg`      | [explosion-rays](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/explosion-rays.svg)                   | Lorc        |
+| `facetoface.svg`         | [face-to-face](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/face-to-face.svg)                 | Delapouite  |
+| `falling.svg`            | [falling](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/sbed/falling.svg)                                 | sbed        |
+| `farmer.svg`             | [farmer](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/farmer.svg)                             | Delapouite  |
+| `fat.svg`                | [fat](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/skoll/fat.svg)                                        | Skoll       |
+| `feather.svg`            | [feather](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/feather.svg)                                 | Lorc        |
+| `fireball.svg`           | [fireball](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/fireball.svg)                               | Lorc        |
+| `firedash.svg`           | [fire-dash](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/fire-dash.svg)                             | Lorc        |
+| `firesilhouette.svg`     | [fire-silhouette](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/fire-silhouette.svg)                 | Lorc        |
+| `fishscales.svg`         | [fish-scales](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/fish-scales.svg)                   | Delapouite  |
+| `flangedmace.svg`        | [flanged-mace](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/flanged-mace.svg)                 | Delapouite  |
+| `flatpawprint.svg`       | [flat-paw-print](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/flat-paw-print.svg)                   | Lorc        |
+| `flax.svg`               | [flax](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/flax.svg)                                 | Delapouite  |
+| `flute.svg`              | [flute](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/flute.svg)                               | Delapouite  |
+| `footprint.svg`          | [footprint](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/footprint.svg)                             | Lorc        |
+| `frozenbody.svg`         | [frozen-body](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/frozen-body.svg)                   | Delapouite  |
+| `fullwoodbucket.svg`     | [full-wood-bucket](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/full-wood-bucket.svg)         | Delapouite  |
+| `galleon.svg`            | [galleon](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/galleon.svg)                                 | Lorc        |
+| `gauntlet.svg`           | [gauntlet](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/gauntlet.svg)                         | Delapouite  |
+| `gemchain.svg`           | [gem-chain](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/gem-chain.svg)                             | Lorc        |
+| `gempendant.svg`         | [gem-pendant](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/gem-pendant.svg)                         | Lorc        |
+| `gems.svg`               | [gems](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/gems.svg)                                       | Lorc        |
+| `ghostally.svg`          | [ghost-ally](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/ghost-ally.svg)                           | Lorc        |
+| `giant.svg`              | [giant](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/giant.svg)                               | Delapouite  |
+| `glaive.svg`             | [glaive](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/glaive.svg)                             | Delapouite  |
+| `gloves.svg`             | [gloves](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/gloves.svg)                             | Delapouite  |
+| `greaves.svg`            | [greaves](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/greaves.svg)                           | Delapouite  |
+| `guards.svg`             | [guards](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/guards.svg)                             | Delapouite  |
+| `halfbodycrawling.svg`   | [half-body-crawling](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/half-body-crawling.svg)     | Delapouite  |
+| `headshot.svg`           | [headshot](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/headshot.svg)                               | Lorc        |
+| `heartinside.svg`        | [heart-inside](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/heart-inside.svg)                       | Lorc        |
+| `heartorgan.svg`         | [heart-organ](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/heart-organ.svg)                         | Lorc        |
+| `heavyhelm.svg`          | [heavy-helm](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/heavy-helm.svg)                           | Lorc        |
+| `highkick.svg`           | [high-kick](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/high-kick.svg)                       | Delapouite  |
+| `highpunch.svg`          | [high-punch](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/high-punch.svg)                     | Delapouite  |
+| `hoodedassassin.svg`     | [hooded-assassin](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/hooded-assassin.svg)          | DarkZaitzev |
+| `hoodedfigure.svg`       | [hooded-figure](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/hooded-figure.svg)              | DarkZaitzev |
+| `humanpyramid.svg`       | [human-pyramid](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/human-pyramid.svg)               | Delapouite  |
+| `iciclesaura.svg`        | [icicles-aura](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/icicles-aura.svg)                       | Lorc        |
+| `imprisoned.svg`         | [imprisoned](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/imprisoned.svg)                           | Lorc        |
+| `innerself.svg`          | [inner-self](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/inner-self.svg)                           | Lorc        |
+| `internalinjury.svg`     | [internal-injury](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/internal-injury.svg)                 | Lorc        |
+| `invisible.svg`          | [invisible](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/invisible.svg)                       | Delapouite  |
+| `jeweledchalice.svg`     | [jeweled-chalice](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/jeweled-chalice.svg)                 | Lorc        |
+| `jumpacross.svg`         | [jump-across](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/jump-across.svg)                   | Delapouite  |
+| `jumpingrope.svg`        | [jumping-rope](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/jumping-rope.svg)                 | Delapouite  |
+| `key.svg`                | [key](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/key.svg)                                         | Lorc        |
+| `king.svg`               | [king](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/king.svg)                                       | Lorc        |
+| `knapsack.svg`           | [knapsack](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/knapsack.svg)                               | Lorc        |
+| `kneebandage.svg`        | [knee-bandage](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/knee-bandage.svg)                 | Delapouite  |
+| `kneeling.svg`           | [kneeling](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/kneeling.svg)                         | Delapouite  |
+| `kneepad.svg`            | [knee-pad](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/knee-pad.svg)                         | Delapouite  |
+| `lamellar.svg`           | [lamellar](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/lamellar.svg)                               | Lorc        |
+| `lantern.svg`            | [lantern](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/lantern.svg)                                 | Lorc        |
+| `lanternflame.svg`       | [lantern-flame](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/lantern-flame.svg)                     | Lorc        |
+| `leatherarmor.svg`       | [leather-armor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/leather-armor.svg)               | Delapouite  |
+| `leatherboot.svg`        | [leather-boot](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/leather-boot.svg)                       | Lorc        |
+| `leathervest.svg`        | [leather-vest](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/leather-vest.svg)                       | Lorc        |
+| `legarmor.svg`           | [leg-armor](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/leg-armor.svg)                       | Delapouite  |
+| `lighthelm.svg`          | [light-helm](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/light-helm.svg)                     | Delapouite  |
+| `lockedchest.svg`        | [locked-chest](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/locked-chest.svg)                       | Lorc        |
+| `lockpicks.svg`          | [lockpicks](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/lockpicks.svg)                       | Delapouite  |
+| `lovers.svg`             | [lovers](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/lovers.svg)                             | Delapouite  |
+| `lyre.svg`               | [lyre](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/lyre.svg)                                       | Lorc        |
+| `magicportal.svg`        | [magic-portal](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/magic-portal.svg)                       | Lorc        |
+| `magicshield.svg`        | [magic-shield](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/magic-shield.svg)                       | Lorc        |
+| `magnifyingglass.svg`    | [magnifying-glass](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/magnifying-glass.svg)               | Lorc        |
+| `mailedfist.svg`         | [mailed-fist](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/mailed-fist.svg)                         | Lorc        |
+| `mailshirt.svg`          | [mail-shirt](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/mail-shirt.svg)                           | Lorc        |
+| `manacles.svg`           | [manacles](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/manacles.svg)                               | Lorc        |
+| `masterofarms.svg`       | [master-of-arms](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/master-of-arms.svg)                   | Lorc        |
+| `medallist.svg`          | [medallist](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/medallist.svg)                       | Delapouite  |
+| `meditation.svg`         | [meditation](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/meditation.svg)                           | Lorc        |
+| `meeple.svg`             | [meeple](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/meeple.svg)                             | Delapouite  |
+| `metalbar.svg`           | [metal-bar](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/metal-bar.svg)                             | Lorc        |
+| `metalskirt.svg`         | [metal-skirt](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/metal-skirt.svg)                   | Delapouite  |
+| `mightyforce.svg`        | [mighty-force](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/mighty-force.svg)                 | Delapouite  |
+| `miner.svg`              | [miner](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/miner.svg)                               | Delapouite  |
+| `mining.svg`             | [mining](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/mining.svg)                                   | Lorc        |
+| `minions.svg`            | [minions](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/minions.svg)                                 | Lorc        |
+| `mountedknight.svg`      | [mounted-knight](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/skoll/mounted-knight.svg)                  | Skoll       |
+| `musclefat.svg`          | [muscle-fat](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/muscle-fat.svg)                           | Lorc        |
+| `muscleup.svg`           | [muscle-up](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/muscle-up.svg)                             | Lorc        |
+| `musculartorso.svg`      | [muscular-torso](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/muscular-torso.svg)             | Delapouite  |
+| `musicalnotes.svg`       | [musical-notes](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/musical-notes.svg)               | Delapouite  |
+| `ninjaheroicstance.svg`  | [ninja-heroic-stance](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/ninja-heroic-stance.svg)  | DarkZaitzev |
+| `nunchaku.svg`           | [nunchaku](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/nunchaku.svg)                         | Delapouite  |
+| `oldlantern.svg`         | [old-lantern](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/old-lantern.svg)                   | Delapouite  |
+| `oppression.svg`         | [oppression](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/oppression.svg)                           | Lorc        |
+| `padlockopen.svg`        | [padlock-open](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/padlock-open.svg)                 | Delapouite  |
+| `panflute.svg`           | [pan-flute](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/pan-flute.svg)                       | Delapouite  |
+| `pauldrons.svg`          | [pauldrons](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/skoll/pauldrons.svg)                            | Skoll       |
+| `perfumebottle.svg`      | [perfume-bottle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/perfume-bottle.svg)                   | Lorc        |
+| `person.svg`             | [person](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/person.svg)                             | Delapouite  |
+| `piercedbody.svg`        | [pierced-body](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/pierced-body.svg)                       | Lorc        |
+| `pikeman.svg`            | [pikeman](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/pikeman.svg)                           | Delapouite  |
+| `poisonbottle.svg`       | [poison-bottle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/poison-bottle.svg)                     | Lorc        |
+| `potionball.svg`         | [potion-ball](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/potion-ball.svg)                         | Lorc        |
+| `prayer.svg`             | [prayer](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/prayer.svg)                                   | Lorc        |
+| `prisoner.svg`           | [prisoner](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/prisoner.svg)                         | Delapouite  |
+| `psychicwaves.svg`       | [psychic-waves](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/psychic-waves.svg)                     | Lorc        |
+| `publicspeaker.svg`      | [public-speaker](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/public-speaker.svg)             | Delapouite  |
+| `pull.svg`               | [pull](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/pull.svg)                                 | Delapouite  |
+| `punchblast.svg`         | [punch-blast](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/punch-blast.svg)                         | Lorc        |
+| `push.svg`               | [push](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/push.svg)                                 | Delapouite  |
+| `quillink.svg`           | [quill-ink](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/quill-ink.svg)                             | Lorc        |
+| `quiver.svg`             | [quiver](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/quiver.svg)                             | Delapouite  |
+| `robber.svg`             | [robber](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/robber.svg)                             | Delapouite  |
+| `robe.svg`               | [robe](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/robe.svg)                                       | Lorc        |
+| `rogue.svg`              | [rogue](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/rogue.svg)                                     | Lorc        |
+| `roundbottomflask.svg`   | [round-bottom-flask](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/round-bottom-flask.svg)           | Lorc        |
+| `run.svg`                | [run](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/run.svg)                                         | Lorc        |
+| `runningninja.svg`       | [running-ninja](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/darkzaitzev/running-ninja.svg)              | DarkZaitzev |
+| `sai.svg`                | [sai](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sai.svg)                                   | Delapouite  |
+| `scalemail.svg`          | [scale-mail](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/scale-mail.svg)                           | Lorc        |
+| `scales.svg`             | [scales](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/scales.svg)                                   | Lorc        |
+| `screaming.svg`          | [screaming](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/screaming.svg)                             | Lorc        |
+| `scrollunfurled.svg`     | [scroll-unfurled](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/scroll-unfurled.svg)                 | Lorc        |
+| `scythe.svg`             | [scythe](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/scythe.svg)                                   | Lorc        |
+| `sensuousness.svg`       | [sensuousness](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sensuousness.svg)                       | Lorc        |
+| `sewingneedle.svg`       | [sewing-needle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sewing-needle.svg)                     | Lorc        |
+| `shatteredglass.svg`     | [shattered-glass](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/shattered-glass.svg)                 | Lorc        |
+| `shieldbash.svg`         | [shield-bash](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/shield-bash.svg)                   | Delapouite  |
+| `shieldreflect.svg`      | [shield-reflect](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/shield-reflect.svg)                   | Lorc        |
+| `shoulderscales.svg`     | [shoulder-scales](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/shoulder-scales.svg)                 | Lorc        |
+| `shouting.svg`           | [shouting](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/shouting.svg)                               | Lorc        |
+| `shrug.svg`              | [shrug](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/shrug.svg)                               | Delapouite  |
+| `sickle.svg`             | [sickle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sickle.svg)                             | Delapouite  |
+| `sing.svg`               | [sing](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sing.svg)                                       | Lorc        |
+| `skeleton.svg`           | [skeleton](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/skoll/skeleton.svg)                              | Skoll       |
+| `skier.svg`              | [skier](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/skier.svg)                               | Delapouite  |
+| `skills.svg`             | [skills](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/skills.svg)                             | Delapouite  |
+| `slaverywhip.svg`        | [slavery-whip](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/slavery-whip.svg)                       | Lorc        |
+| `sleepingbag.svg`        | [sleeping-bag](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sleeping-bag.svg)                 | Delapouite  |
+| `sleepy.svg`             | [sleepy](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sleepy.svg)                                   | Lorc        |
+| `sling.svg`              | [sling](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sling.svg)                               | Delapouite  |
+| `sly.svg`                | [sly](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sly.svg)                                         | Lorc        |
+| `smallfire.svg`          | [small-fire](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/small-fire.svg)                           | Lorc        |
+| `smart.svg`              | [smart](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/smart.svg)                               | Delapouite  |
+| `smitten.svg`            | [smitten](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/smitten.svg)                                 | Lorc        |
+| `spellbook.svg`          | [spell-book](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/spell-book.svg)                     | Delapouite  |
+| `spiderweb.svg`          | [spider-web](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/spider-web.svg)                           | Lorc        |
+| `spikedmace.svg`         | [spiked-mace](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/spiked-mace.svg)                         | Lorc        |
+| `spikedwall.svg`         | [spiked-wall](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/spiked-wall.svg)                   | Delapouite  |
+| `spiralbottle.svg`       | [spiral-bottle](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/spiral-bottle.svg)                     | Lorc        |
+| `sprint.svg`             | [sprint](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sprint.svg)                                   | Lorc        |
+| `standingpotion.svg`     | [standing-potion](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/standing-potion.svg)                 | Lorc        |
+| `steeltoeboots.svg`      | [steeltoe-boots](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/steeltoe-boots.svg)                   | Lorc        |
+| `stiletto.svg`           | [stiletto](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/stiletto.svg)                               | Lorc        |
+| `stoneaxe.svg`           | [stone-axe](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/stone-axe.svg)                             | Lorc        |
+| `stonebust.svg`          | [stone-bust](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/stone-bust.svg)                     | Delapouite  |
+| `stonespear.svg`         | [stone-spear](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/stone-spear.svg)                         | Lorc        |
+| `strikingarrows.svg`     | [striking-arrows](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/striking-arrows.svg)                 | Lorc        |
+| `strikingballs.svg`      | [striking-balls](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/striking-balls.svg)                   | Lorc        |
+| `strikingsplinter.svg`   | [striking-splinter](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/striking-splinter.svg)             | Lorc        |
+| `strong.svg`             | [strong](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/strong.svg)                                   | Lorc        |
+| `strongman.svg`          | [strong-man](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/strong-man.svg)                     | Delapouite  |
+| `sunpriest.svg`          | [sun-priest](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/sun-priest.svg)                     | Delapouite  |
+| `surprised.svg`          | [surprised](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/surprised.svg)                             | Lorc        |
+| `surroundedshield.svg`   | [surrounded-shield](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/surrounded-shield.svg)             | Lorc        |
+| `suspicious.svg`         | [suspicious](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/suspicious.svg)                           | Lorc        |
+| `swordman.svg`           | [swordman](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/cathelineau/swordman.svg)                        | Cathelineau |
+| `swordsmithing.svg`      | [sword-smithing](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sword-smithing.svg)                   | Lorc        |
+| `swordwoman.svg`         | [swordwoman](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/cathelineau/swordwoman.svg)                    | Cathelineau |
+| `teacher.svg`            | [teacher](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/teacher.svg)                           | Delapouite  |
+| `teamdowngrade.svg`      | [team-downgrade](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/team-downgrade.svg)             | Delapouite  |
+| `teamupgrade.svg`        | [team-upgrade](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/team-upgrade.svg)                 | Delapouite  |
+| `telepathy.svg`          | [telepathy](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/telepathy.svg)                             | Lorc        |
+| `teleport.svg`           | [teleport](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/teleport.svg)                               | Lorc        |
+| `terror.svg`             | [terror](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/terror.svg)                                   | Lorc        |
+| `thirdeye.svg`           | [third-eye](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/third-eye.svg)                             | Lorc        |
+| `threefriends.svg`       | [three-friends](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/three-friends.svg)               | Delapouite  |
+| `throneking.svg`         | [throne-king](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/throne-king.svg)                   | Delapouite  |
+| `tiedscroll.svg`         | [tied-scroll](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/tied-scroll.svg)                         | Lorc        |
+| `tightrope.svg`          | [tightrope](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/tightrope.svg)                       | Delapouite  |
+| `tornado.svg`            | [tornado](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/tornado.svg)                                 | Lorc        |
+| `treasuremap.svg`        | [treasure-map](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/treasure-map.svg)                       | Lorc        |
+| `treebranch.svg`         | [tree-branch](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/tree-branch.svg)                         | Lorc        |
+| `tribunaljury.svg`       | [tribunal-jury](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/tribunal-jury.svg)               | Delapouite  |
+| `trident.svg`            | [trident](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/trident.svg)                                 | Lorc        |
+| `trousers.svg`           | [trousers](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/trousers.svg)                               | Lorc        |
+| `twoshadows.svg`         | [two-shadows](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/two-shadows.svg)                         | Lorc        |
+| `uncertainty.svg`        | [uncertainty](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/uncertainty.svg)                         | Lorc        |
+| `uprising.svg`           | [uprising](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/uprising.svg)                         | Delapouite  |
+| `vampirecape.svg`        | [vampire-cape](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/vampire-cape.svg)                 | Delapouite  |
+| `venusofwillendorf.svg`  | [venus-of-willendorf](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/venus-of-willendorf.svg)   | Delapouite  |
+| `visoredhelm.svg`        | [visored-helm](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/visored-helm.svg)                       | Lorc        |
+| `vortex.svg`             | [vortex](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/vortex.svg)                                   | Lorc        |
+| `walk.svg`               | [walk](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/walk.svg)                                 | Delapouite  |
+| `wavecrest.svg`          | [wave-crest](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/wave-crest.svg)                           | Lorc        |
+| `waves.svg`              | [waves](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/waves.svg)                                     | Lorc        |
+| `weightliftingup.svg`    | [weight-lifting-up](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/weight-lifting-up.svg)       | Delapouite  |
+| `whirlwind.svg`          | [whirlwind](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/whirlwind.svg)                             | Lorc        |
+| `wisdom.svg`             | [wisdom](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/delapouite/wisdom.svg)                             | Delapouite  |
+| `wizardstaff.svg`        | [wizard-staff](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/wizard-staff.svg)                       | Lorc        |
 
 Lakise and Runic Fonts are copyright N. Robin Crossby, redistributed under the terms of the [CC BY-NC-SA 3.0 AU](https://creativecommons.org/licenses/by-nc-sa/3.0/au/legalcode) license.
 
