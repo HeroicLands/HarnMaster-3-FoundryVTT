@@ -218,7 +218,7 @@ describe("missile attack chat card", () => {
 
     it("shows a measured zero distance and its range", () => {
         const html = template({ ...data, hasRangeDistance: true, rangeDist: 0 });
-        expect(html).toContain("0 (Long/-40)");
+        expect(html).toMatch(/0\s*\(Long\/-40\)/);
         expect(html).toMatch(/80\s+-\s+40\s+=/);
     });
 });
