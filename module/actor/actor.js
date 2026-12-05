@@ -872,155 +872,177 @@ export class HarnMasterActor extends Actor {
     }
 
     static chatListeners(html) {
+        const root = html?.addEventListener ? html : html?.[0];
+        if (!root?.addEventListener) return;
         // `html` is the chat log's root HTMLElement, so delegate rather than
         // binding per button: messages are appended after this runs.
         //
         // Hold one bound reference. renderChatLog fires on every re-render, and
         // a fresh `.bind()` would be a new function each time -- which
         // addEventListener cannot dedupe, so handlers would stack.
-        HarnMasterActor._chatCardHandler ??=
-            HarnMasterActor._onChatCardAction.bind(HarnMasterActor);
-        html.addEventListener("click", HarnMasterActor._chatCardHandler);
+        HarnMasterActor._chatCardHandler ??= (event) => {
+            void HarnMasterActor._onChatCardAction(event).catch((error) => {
+                console.error("HM3 | Chat card action failed", error);
+                globalThis.ui?.notifications?.error?.(
+                    "Unable to complete the chat action. See the console for details.",
+                );
+            });
+        };
+        root.addEventListener("click", HarnMasterActor._chatCardHandler);
     }
 
     static async _onChatCardAction(event) {
-        const button = event.target.closest(".card-buttons button");
+        const button = event.target.closest(".hm3.chat-card .card-buttons button");
         if (!button) return null;
+        HarnMasterActor._handledChatEvents ??= new WeakSet();
+        if (HarnMasterActor._handledChatEvents.has(event)) return null;
+        HarnMasterActor._handledChatEvents.add(event);
         event.preventDefault();
         button.disabled = true;
-        const action = button.dataset.action;
-        const weaponType = button.dataset.weaponType;
+        try {
+            const action = button.dataset.action;
+            const weaponType = button.dataset.weaponType;
 
-        let actor = null;
-        if (button.dataset.actorId) {
-            actor = game.actors.get(button.dataset.actorId);
-            if (!actor) {
-                console.warn(`HM3 | Action=${action}; Cannot find actor ${button.dataset.actorId}`);
-                button.disabled = false;
-                return null;
+            let actor = null;
+            if (button.dataset.actorId) {
+                actor = game.actors.get(button.dataset.actorId);
+                if (!actor) {
+                    console.warn(
+                        `HM3 | Action=${action}; Cannot find actor ${button.dataset.actorId}`,
+                    );
+                    button.disabled = false;
+                    return null;
+                }
             }
-        }
-        let token = null;
-        if (button.dataset.tokenId) {
-            token = canvas.tokens.get(button.dataset.tokenId);
-            if (!token) {
-                console.warn(`HM3 | Action=${action}; Cannot find token ${button.dataset.tokenId}`);
-                button.disabled = false;
-                return null;
+            let token = null;
+            if (button.dataset.tokenId) {
+                token = globalThis.canvas?.tokens?.get(button.dataset.tokenId);
+                if (!token) {
+                    console.warn(
+                        `HM3 | Action=${action}; Cannot find token ${button.dataset.tokenId}`,
+                    );
+                    button.disabled = false;
+                    return null;
+                }
             }
-        }
 
-        if (!actor && token) {
-            actor = token.actor;
-        }
-
-        let atkToken = null;
-        if (button.dataset.atkTokenId) {
-            atkToken = canvas.tokens.get(button.dataset.atkTokenId);
-            if (!atkToken) {
-                console.warn(
-                    `HM3 | Action=${action}; Cannot find attack token ${button.dataset.atkTokenId}`,
-                );
-                button.disabled = false;
-                return null;
+            if (!actor && token) {
+                actor = token.actor;
             }
-        }
 
-        let defToken = null;
-        if (button.dataset.defTokenId) {
-            defToken = canvas.tokens.get(button.dataset.defTokenId);
-            if (!defToken) {
-                console.warn(
-                    `HM3 | Action=${action}; Cannot find defense token ${button.dataset.defTokenId}`,
-                );
-                button.disabled = false;
-                return null;
+            let atkToken = null;
+            const defenseAction = ["dodge", "ignore", "block", "counterstrike"].includes(action);
+            if (defenseAction || action === "dta-attack") {
+                atkToken = globalThis.canvas?.tokens?.get(button.dataset.atkTokenId);
+                if (!atkToken) {
+                    console.warn(
+                        `HM3 | Action=${action}; Cannot find attack token ${button.dataset.atkTokenId}`,
+                    );
+                    button.disabled = false;
+                    return null;
+                }
             }
+
+            let defToken = null;
+            if (defenseAction) {
+                defToken = globalThis.canvas?.tokens?.get(button.dataset.defTokenId);
+                if (!defToken) {
+                    console.warn(
+                        `HM3 | Action=${action}; Cannot find defense token ${button.dataset.defTokenId}`,
+                    );
+                    button.disabled = false;
+                    return null;
+                }
+            }
+            switch (action) {
+                case "injury":
+                    if (!token?.actor) {
+                        console.warn("HM3 | Injury action requires a token with an actor");
+                        return null;
+                    }
+                    await macros.injuryRoll(token.actor, {
+                        items: token.actor.items,
+                        name: token.name,
+                        actor: token.actor,
+                        impact: button.dataset.impact,
+                        aspect: button.dataset.aspect,
+                        aim: button.dataset.aim,
+                        tokenId: token.id,
+                        attackerId: button.dataset.atkTokenId,
+                        attackWeapon: button.dataset.attackWeapon,
+                    });
+                    break;
+
+                case "dta-attack":
+                    macros.weaponAttack(null, false, atkToken, true);
+                    break;
+
+                case "dodge":
+                    macros.dodgeResume(
+                        atkToken.id,
+                        defToken.id,
+                        button.dataset.weaponType,
+                        button.dataset.weapon,
+                        button.dataset.effAml,
+                        button.dataset.aim,
+                        button.dataset.aspect,
+                        button.dataset.impactMod,
+                    );
+                    break;
+
+                case "ignore":
+                    macros.ignoreResume(
+                        atkToken.id,
+                        defToken.id,
+                        button.dataset.weaponType,
+                        button.dataset.weapon,
+                        button.dataset.effAml,
+                        button.dataset.aim,
+                        button.dataset.aspect,
+                        button.dataset.impactMod,
+                    );
+                    break;
+
+                case "block":
+                    macros.blockResume(
+                        atkToken.id,
+                        defToken.id,
+                        button.dataset.weaponType,
+                        button.dataset.weapon,
+                        button.dataset.effAml,
+                        button.dataset.aim,
+                        button.dataset.aspect,
+                        button.dataset.impactMod,
+                    );
+                    break;
+
+                case "counterstrike":
+                    macros.meleeCounterstrikeResume(
+                        atkToken.id,
+                        defToken.id,
+                        button.dataset.weapon,
+                        button.dataset.effAml,
+                        button.dataset.aim,
+                        button.dataset.aspect,
+                        button.dataset.impactMod,
+                    );
+                    break;
+
+                case "shock":
+                    macros.shockRoll(false, actor);
+                    break;
+
+                case "stumble":
+                    macros.stumbleRoll(false, actor);
+                    break;
+
+                case "fumble":
+                    macros.fumbleRoll(false, actor);
+                    break;
+            }
+        } finally {
+            button.disabled = false;
         }
-        switch (action) {
-            case "injury":
-                macros.injuryRoll(token.actor, {
-                    items: token.actor.items,
-                    name: token.name,
-                    actor: token.actor,
-                    impact: button.dataset.impact,
-                    aspect: button.dataset.aspect,
-                    aim: button.dataset.aim,
-                    tokenId: token.id,
-                    attackerId: button.dataset.atkTokenId,
-                    attackWeapon: button.dataset.attackWeapon,
-                });
-                break;
-
-            case "dta-attack":
-                macros.weaponAttack(null, false, atkToken, true);
-                break;
-
-            case "dodge":
-                macros.dodgeResume(
-                    atkToken.id,
-                    defToken.id,
-                    button.dataset.weaponType,
-                    button.dataset.weapon,
-                    button.dataset.effAml,
-                    button.dataset.aim,
-                    button.dataset.aspect,
-                    button.dataset.impactMod,
-                );
-                break;
-
-            case "ignore":
-                macros.ignoreResume(
-                    atkToken.id,
-                    defToken.id,
-                    button.dataset.weaponType,
-                    button.dataset.weapon,
-                    button.dataset.effAml,
-                    button.dataset.aim,
-                    button.dataset.aspect,
-                    button.dataset.impactMod,
-                );
-                break;
-
-            case "block":
-                macros.blockResume(
-                    atkToken.id,
-                    defToken.id,
-                    button.dataset.weaponType,
-                    button.dataset.weapon,
-                    button.dataset.effAml,
-                    button.dataset.aim,
-                    button.dataset.aspect,
-                    button.dataset.impactMod,
-                );
-                break;
-
-            case "counterstrike":
-                macros.meleeCounterstrikeResume(
-                    atkToken.id,
-                    defToken.id,
-                    button.dataset.weapon,
-                    button.dataset.effAml,
-                    button.dataset.aim,
-                    button.dataset.aspect,
-                    button.dataset.impactMod,
-                );
-                break;
-
-            case "shock":
-                macros.shockRoll(false, actor);
-                break;
-
-            case "stumble":
-                macros.stumbleRoll(false, actor);
-                break;
-
-            case "fumble":
-                macros.fumbleRoll(false, actor);
-                break;
-        }
-
-        button.disabled = false;
     }
 
     /**

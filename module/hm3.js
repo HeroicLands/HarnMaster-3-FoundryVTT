@@ -175,6 +175,7 @@ Hooks.on("getActorContextOptions", addFacadeArtOption);
 Hooks.on("renderChatMessageHTML", (message, html, data) => {
     // Display action buttons
     combat.displayChatActionButtons(message, html, data);
+    HarnMasterActor.chatListeners(html);
 });
 Hooks.on("renderChatLog", (app, html, data) => HarnMasterActor.chatListeners(html));
 Hooks.on("renderChatPopout", (app, html, data) => HarnMasterActor.chatListeners(html));
