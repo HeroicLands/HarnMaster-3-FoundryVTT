@@ -203,8 +203,8 @@ describe("missile attack range defaults", () => {
         const confirm = vi.fn(async () => false);
         vi.stubGlobal("foundry", { applications: { api: { DialogV2: { confirm } } } });
         const tokens = new Map([
-            ["source", { center: { x: 0, y: 0 }, document: { width: 1 } }],
-            ["target", { center: { x: 200, y: 0 }, document: { width: 1 } }],
+            ["source", { center: { x: 0, y: 0 }, document: { width: 1, height: 1 } }],
+            ["target", { center: { x: 200, y: 0 }, document: { width: 1, height: 1 } }],
         ]);
         vi.stubGlobal("canvas", {
             scene: { grid: { units: "m", distance: 1.524 }, getFlag: () => false },
@@ -301,8 +301,8 @@ describe("missile attack range defaults", () => {
         vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
         vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
         const tokens = new Map([
-            ["source", { center: { x: 0, y: 0 }, document: { width } }],
-            ["target", { center: { x, y }, document: { width: 1 } }],
+            ["source", { center: { x: 0, y: 0 }, document: { width, height: 1 } }],
+            ["target", { center: { x, y }, document: { width: 1, height: 1 } }],
         ]);
         vi.stubGlobal("canvas", {
             scene: { grid: { units: "ft", distance: 5 }, getFlag: () => false },
@@ -312,6 +312,77 @@ describe("missile attack range defaults", () => {
         await meleeAttack(attack, defend, bow);
         expect(confirm).not.toHaveBeenCalled();
         expect(renderTemplate).toHaveBeenCalled();
+    });
+
+    it.each([
+        {
+            label: "wide token separated vertically",
+            width: 3,
+            height: 1,
+            x: 0,
+            y: 250,
+            nearby: false,
+        },
+        {
+            label: "tall token separated horizontally",
+            width: 1,
+            height: 3,
+            x: 250,
+            y: 0,
+            nearby: false,
+        },
+        {
+            label: "wide token touching horizontally",
+            width: 3,
+            height: 1,
+            x: 200,
+            y: 0,
+            nearby: true,
+        },
+        {
+            label: "tall token touching vertically",
+            width: 1,
+            height: 3,
+            x: 0,
+            y: 200,
+            nearby: true,
+        },
+        { label: "diagonal corners in reach", width: 3, height: 1, x: 250, y: 150, nearby: true },
+        {
+            label: "diagonal corners out of reach",
+            width: 3,
+            height: 1,
+            x: 280,
+            y: 180,
+            nearby: false,
+        },
+    ])("measures gridless $label", async ({ width, height, x, y, nearby }) => {
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate },
+                api: { DialogV2: { confirm, prompt: vi.fn(async () => null) } },
+            },
+        });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
+        const tokens = new Map([
+            ["source", { center: { x: 0, y: 0 }, document: { width, height } }],
+            ["target", { center: { x, y }, document: { width: 1, height: 1 } }],
+        ]);
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "ft", distance: 5 }, getFlag: () => false },
+            tokens: { get: (id) => tokens.get(id) },
+            grid: {
+                isGridless: true,
+                size: 100,
+                measurePath: () => ({ distance: Math.hypot(x, y) / 20 }),
+            },
+        });
+        await meleeAttack(attack, defend, bow);
+        expect(confirm).toHaveBeenCalledTimes(nearby ? 0 : 1);
+        expect(renderTemplate).toHaveBeenCalledTimes(nearby ? 1 : 0);
     });
 
     it("rejects melee beyond one grid space", async () => {

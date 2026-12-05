@@ -1525,21 +1525,27 @@ function measureMeleeReach(sourceToken, targetToken) {
     const size = canvas?.grid?.size;
     const sceneDistance = canvas?.scene?.grid?.distance;
     const sourceWidth = source?.document?.width;
+    const sourceHeight = source?.document?.height;
     const targetWidth = target?.document?.width;
+    const targetHeight = target?.document?.height;
     if (
         distance === null ||
         !Number.isFinite(size) ||
         size <= 0 ||
         !Number.isFinite(sceneDistance) ||
         sceneDistance <= 0 ||
-        !Number.isFinite(sourceWidth) ||
-        !Number.isFinite(targetWidth)
+        ![sourceWidth, sourceHeight, targetWidth, targetHeight].every(
+            (dimension) => Number.isFinite(dimension) && dimension > 0,
+        )
     )
         return { gridded, within: null };
-    const pixels = Math.hypot(source.center.x - target.center.x, source.center.y - target.center.y);
-    const halfWidthsFeet =
-        pixels > 0 ? ((((sourceWidth + targetWidth) * size) / 2) * distance) / pixels : 0;
-    return { gridded, within: Math.max(0, distance - halfWidthsFeet) <= 5 + 1e-9 };
+    const dx = Math.abs(source.center.x - target.center.x);
+    const dy = Math.abs(source.center.y - target.center.y);
+    const centerPixels = Math.hypot(dx, dy);
+    const gapX = Math.max(0, dx - ((sourceWidth + targetWidth) * size) / 2);
+    const gapY = Math.max(0, dy - ((sourceHeight + targetHeight) * size) / 2);
+    const edgeDistance = centerPixels > 0 ? (Math.hypot(gapX, gapY) * distance) / centerPixels : 0;
+    return { gridded, within: edgeDistance <= 5 + 1e-9 };
 }
 
 /** Calculate the distance in feet, or return null when it cannot be measured. */
