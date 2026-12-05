@@ -70,7 +70,10 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
     const range = rangeToTarget(attackToken, defendToken);
 
     const options = {
-        distance: range,
+        distance:
+            typeof canvas !== "undefined" && canvas?.scene?.getFlag("hm3", "isTotm") ?
+                undefined
+            :   range,
         type: "Attack",
         attackerName: attackToken.name,
         defenderName: defendToken.name,
@@ -434,7 +437,7 @@ async function attackDialog(options) {
         dialogOptions.rangeExceedsExtreme = false;
 
         // Set range based on distance
-        if (options.distance) {
+        if (options.distance != null) {
             dialogOptions.distance = options.distance;
             const { band, exceedsExtreme } = missileRangeBand(options.distance, weaponData.range);
             dialogOptions.defaultRange = {

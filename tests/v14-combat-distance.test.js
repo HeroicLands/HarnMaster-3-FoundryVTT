@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { rangeToTarget } from "../module/combat.js";
+import { missileAttack, rangeToTarget } from "../module/combat.js";
 import { DiceHM3 } from "../module/dice-hm3.js";
 
 const source = { id: "source" };
@@ -70,4 +70,49 @@ it("uses Foundry's v14 random generator for weighted injury locations", () => {
     ];
     expect(DiceHM3._calcLocation("Random", "Mid", items).name).toBe("Body");
     expect(random).toHaveBeenCalledOnce();
+});
+
+describe("missile attack range defaults", () => {
+    const attack = { ...source, name: "Attacker", isOwner: true, actor: { type: "character" } };
+    const defend = { ...target, name: "Defender", actor: { type: "character" } };
+    const bow = {
+        name: "Bow",
+        type: "missilegear",
+        system: {
+            isEquipped: true,
+            weaponAspect: "Piercing",
+            range: { short: 10, medium: 20, long: 30, extreme: 40 },
+            impact: { short: 3, medium: 2, long: 1, extreme: 0 },
+        },
+    };
+
+    async function dialogFor({ totm }) {
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate },
+                api: { DialogV2: { prompt: vi.fn(async () => null) } },
+            },
+        });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("canvas", {
+            scene: { grid: {}, getFlag: () => totm },
+            tokens: { get: (id) => centers.get(id) },
+            grid: { measurePath: () => ({ distance: 0, spaces: 0 }), isGridless: false },
+        });
+        await missileAttack(attack, defend, bow);
+        return renderTemplate.mock.calls[0][1];
+    }
+
+    it("uses short range for a measured zero distance", async () => {
+        const dialog = await dialogFor({ totm: false });
+        expect(dialog.distance).toBe(0);
+        expect(dialog.defaultRange).toBe("Short (10)");
+    });
+
+    it("lets theatre-of-the-mind players choose range from the unspecified default", async () => {
+        const dialog = await dialogFor({ totm: true });
+        expect(dialog.distance).toBeUndefined();
+        expect(dialog.defaultRange).toBe("Extreme (40)");
+    });
 });
