@@ -180,44 +180,28 @@ Releases are cut by CI from changesets, not by hand. See
 
 The following images were taken from [The Noun Project](https://thenounproject.com/) and [Game-Icons](https://game-icons.net/) under the [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) license:
 
-- Agriculture by Made
-- Anvil by Nico Ilk
 - Arrow by Kitty_Keks
 - Axe by Deemak Daksina
 - Circle by Prime Icons
 - Club by Natalia
 - Crossbow by Creaticca Creative Agency
-- Engineering by ProSymbols
 - Fire by Nabilauzwa
 - Fishing by Vectors Point
-- Flail by Simon Henrotte
 - Flameworking by Jasmine Rae Friedrich
 - Harp by Marina Pugacheva
 - Horse Riding by Adrien Coquet
-- Hunting by Gregor Cresnar
 - Ink by Justicon
 - Law by Denis Shumaylov
 - Love by Adrien Coquet
-- Masonry by IconMark
 - Mummy by Eucalyp
-- Muscle by Kieu Thi Kim Cuong
-- Pegasus by IconMark
-- Pentacle by Kyle Tezak
 - Perfume by Binpodo
-- Polearm by Hamish
 - Round Shield by Hea Poh Lin
-- Scroll by stefano corradetti
 - Shield by Jamison Wieser
 - Ship by jenya
 - Ski by Brad Avison
 - Spear by sam maulidna
-- Stones by Mayur Bhat
-- Swimming by Atif Arshad
 - Sword by Kamal
-- Throw by Jakob Vogel
-- Throw by Jakob Vogel
 - Tree by kareemov1000
-- Unicorn by corpus delicti
 - Viking Ship by Ben Davis
 - War Hammer by Kaylen Yul Lee
 - Water by Bhuvan
@@ -284,6 +268,37 @@ A number of icons were also produced by:
 - lorc
 - skol
 - willdabeast
+
+## Noun Project artwork
+
+The following icons are adapted from [The Noun Project](https://thenounproject.com/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Their SVG framing and display size are adapted.
+
+| Icon              | Source                                                              | Artist             |
+| ----------------- | ------------------------------------------------------------------- | ------------------ |
+| `agriculture.svg` | [Agriculture](https://thenounproject.com/icon/agriculture-1187379/) | Made               |
+| `anvil.svg`       | [Anvil](https://thenounproject.com/icon/anvil-1067023/)             | Nico Ilk           |
+| `engineering.svg` | [Engineering](https://thenounproject.com/icon/engineering-2086144/) | ProSymbols         |
+| `flail.svg`       | [Flail](https://thenounproject.com/icon/flail-22933/)               | Simon Henrotte     |
+| `hunting.svg`     | [Hunting](https://thenounproject.com/icon/hunting-3557883/)         | Gregor Cresnar     |
+| `masonry.svg`     | [Masonry](https://thenounproject.com/icon/masonry-3507849/)         | IconMark           |
+| `muscle.svg`      | [Muscle](https://thenounproject.com/icon/muscle-2703225/)           | Kieu Thi Kim Cuong |
+| `pegasus.svg`     | [Pegasus](https://thenounproject.com/icon/pegasus-3507441/)         | IconMark           |
+| `pentacle.svg`    | [Pentacle](https://thenounproject.com/icon/pentacle-96279/)         | Kyle Tezak         |
+| `polearm.svg`     | [Polearm](https://thenounproject.com/icon/polearm-819830/)          | Hamish             |
+| `scroll.svg`      | [Scroll](https://thenounproject.com/icon/scroll-308110/)            | stefano corradetti |
+| `stones.svg`      | [Stones](https://thenounproject.com/icon/stones-433003/)            | Mayur Bhat         |
+| `swimming.svg`    | [Swimming](https://thenounproject.com/icon/swimming-1340189/)       | Atif Arshad        |
+| `throw.svg`       | [Throw](https://thenounproject.com/icon/throw-2375/)                | Jakob Vogel        |
+| `unicorn.svg`     | [Unicorn](https://thenounproject.com/icon/unicorn-155946/)          | corpus delicti     |
+
+## Font Awesome artwork
+
+The following unmodified icons are from [Font Awesome Free](https://fontawesome.com/) by Fonticons, Inc., under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Icon          | Source                                                                                                                                           | Artist          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| `diced20.svg` | [Font Awesome Free](https://raw.githubusercontent.com/FortAwesome/Font-Awesome/57005cea6da7d1c67f3466974aecd25485f60452/svgs/solid/dice-d20.svg) | Fonticons, Inc. |
+| `diced6.svg`  | [Font Awesome Free](https://raw.githubusercontent.com/FortAwesome/Font-Awesome/57005cea6da7d1c67f3466974aecd25485f60452/svgs/solid/dice-d6.svg)  | Fonticons, Inc. |
 
 ## Game-Icons artwork
 
