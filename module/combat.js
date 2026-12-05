@@ -94,7 +94,7 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
         if (missileItem.system.isEquipped) {
             options["weapon"] = missileItem;
         } else {
-            ui.notification.warn(`${missileItem.name} is not equipped.`);
+            ui.notifications.warn(`${missileItem.name} is not equipped.`);
             return null;
         }
     } else {
@@ -113,7 +113,7 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
 
     if (game.settings.get("hm3", "missileTracking") && attackToken.actor) {
         if (missileItem.system.quantity <= 0) {
-            ui.notification.warn(`No more ${missileItem.name} left, attack denied.`);
+            ui.notifications.warn(`No more ${missileItem.name} left, attack denied.`);
             return null;
         }
 

@@ -74,6 +74,11 @@ describe("parseAEValue", () => {
         expect(parseAEValue("hello")).toEqual(["hello"]);
     });
 
+    it("preserves numeric effect values", () => {
+        expect(parseAEValue(5)).toEqual([5]);
+        expect(parseAEValue(0)).toEqual([0]);
+    });
+
     it("splits on last colon", () => {
         expect(parseAEValue("key:value")).toEqual(["key", "value"]);
     });

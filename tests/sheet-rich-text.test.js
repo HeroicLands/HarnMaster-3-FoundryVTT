@@ -11,9 +11,9 @@ import {
 } from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
-vi.mock("../module/utility.js", () => ({
+vi.mock("../module/utility.js", async (importOriginal) => ({
+    ...(await importOriginal()),
     aeDuration: vi.fn(() => "duration"),
-    aeChanges: vi.fn(() => "changes"),
 }));
 vi.mock("../module/macros.js", () => ({}));
 vi.mock("../module/effect.js", () => ({ onManageActiveEffect: vi.fn() }));
@@ -155,7 +155,16 @@ describe("esoteric edit controls", () => {
             settings: { get: () => false },
             documentTypes: { Macro: [] },
         };
-        const effect = { id: "effect-1", name: "Effect", sourceName: "Source", disabled: false };
+        globalThis.CONST = {
+            ACTIVE_EFFECT_MODES: { ADD: 2, MULTIPLY: 1, OVERRIDE: 5, UPGRADE: 4, DOWNGRADE: 3 },
+        };
+        const effect = {
+            id: "effect-1",
+            name: "Effect",
+            sourceName: "Source",
+            disabled: false,
+            changes: [{ key: "system.eph.meleeAMLMod", mode: 2, value: 5 }],
+        };
         const actor = {
             type: "container",
             isOwner: false,
@@ -184,7 +193,7 @@ describe("esoteric edit controls", () => {
             sourceName: "Source",
             duration: "duration",
             source: effect,
-            changes: "changes",
+            changes: "Melee Attacks + 5",
             disabled: false,
         });
         expect(result.enrichedDescription).toBe("enriched:A @UUID[Item.example] link");
@@ -656,7 +665,7 @@ describe("esoteric edit controls", () => {
                 source: "Source",
                 duration: "duration",
                 data: effect,
-                changes: "changes",
+                changes: "No Changes",
             });
             expect(enrichHTML).toHaveBeenCalledWith(item.system.description, {
                 relativeTo: item,

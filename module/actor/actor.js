@@ -969,11 +969,11 @@ export class HarnMasterActor extends Actor {
                     break;
 
                 case "dta-attack":
-                    macros.weaponAttack(null, false, atkToken, true);
+                    await macros.weaponAttack(null, false, atkToken, true);
                     break;
 
                 case "dodge":
-                    macros.dodgeResume(
+                    await macros.dodgeResume(
                         atkToken.id,
                         defToken.id,
                         button.dataset.weaponType,
@@ -986,7 +986,7 @@ export class HarnMasterActor extends Actor {
                     break;
 
                 case "ignore":
-                    macros.ignoreResume(
+                    await macros.ignoreResume(
                         atkToken.id,
                         defToken.id,
                         button.dataset.weaponType,
@@ -999,7 +999,7 @@ export class HarnMasterActor extends Actor {
                     break;
 
                 case "block":
-                    macros.blockResume(
+                    await macros.blockResume(
                         atkToken.id,
                         defToken.id,
                         button.dataset.weaponType,
@@ -1012,7 +1012,7 @@ export class HarnMasterActor extends Actor {
                     break;
 
                 case "counterstrike":
-                    macros.meleeCounterstrikeResume(
+                    await macros.meleeCounterstrikeResume(
                         atkToken.id,
                         defToken.id,
                         button.dataset.weapon,
@@ -1024,15 +1024,15 @@ export class HarnMasterActor extends Actor {
                     break;
 
                 case "shock":
-                    macros.shockRoll(false, actor);
+                    await macros.shockRoll(false, actor);
                     break;
 
                 case "stumble":
-                    macros.stumbleRoll(false, actor);
+                    await macros.stumbleRoll(false, actor);
                     break;
 
                 case "fumble":
-                    macros.fumbleRoll(false, actor);
+                    await macros.fumbleRoll(false, actor);
                     break;
             }
         } finally {

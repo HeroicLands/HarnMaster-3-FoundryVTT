@@ -568,6 +568,7 @@ export function executeMacroScript(macro, { actor, token, rollResult, rollData, 
 }
 
 export function parseAEValue(string) {
+    if (typeof string !== "string") return [string];
     const lastColon = string.lastIndexOf(":");
     if (lastColon === -1) return [string];
     const preString = string.slice(0, lastColon).trim();

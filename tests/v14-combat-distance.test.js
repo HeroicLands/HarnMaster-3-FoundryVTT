@@ -135,6 +135,35 @@ describe("missile attack range defaults", () => {
         return renderTemplate.mock.calls[0][1];
     }
 
+    it("warns when the selected missile weapon is unequipped", async () => {
+        const warn = vi.fn();
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("canvas", { scene: { grid: { units: "ft" }, getFlag: () => true } });
+        await missileAttack(attack, defend, {
+            ...bow,
+            system: { ...bow.system, isEquipped: false },
+        });
+        expect(warn).toHaveBeenCalledWith("Bow is not equipped.");
+    });
+
+    it("warns when tracked ammunition is exhausted", async () => {
+        const warn = vi.fn();
+        const emptyBow = { ...bow, system: { ...bow.system, quantity: 0 } };
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("canvas", { scene: { grid: { units: "ft" }, getFlag: () => true } });
+        vi.stubGlobal("game", { settings: { get: () => true } });
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate: vi.fn(async () => "<form></form>") },
+                api: { DialogV2: { prompt: vi.fn(async () => ({ weapon: emptyBow })) } },
+            },
+        });
+        await missileAttack(attack, defend, emptyBow);
+        expect(warn).toHaveBeenCalledWith("No more Bow left, attack denied.");
+    });
+
     it("uses short range for a measured zero distance", async () => {
         const dialog = await dialogFor({ totm: false });
         expect(dialog.distance).toBe(0);

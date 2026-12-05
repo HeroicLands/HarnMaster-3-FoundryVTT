@@ -1,10 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../module/macros.js", () => ({ injuryRoll: vi.fn() }));
+vi.mock("../module/macros.js", () => ({ injuryRoll: vi.fn(), dodgeResume: vi.fn() }));
 
 describe("chat card actions", () => {
     let HarnMasterActor;
     let injuryRoll;
+    let dodgeResume;
     let token;
 
     beforeAll(async () => {
@@ -12,7 +13,7 @@ describe("chat card actions", () => {
         globalThis.foundry = { utils: {} };
         globalThis.Hooks = { on: vi.fn(), once: vi.fn(), call: vi.fn() };
         ({ HarnMasterActor } = await import("../module/actor/actor.js"));
-        ({ injuryRoll } = await import("../module/macros.js"));
+        ({ injuryRoll, dodgeResume } = await import("../module/macros.js"));
     });
 
     beforeEach(() => {
@@ -77,6 +78,27 @@ describe("chat card actions", () => {
         await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalledOnce());
         expect(errorLog).toHaveBeenCalledWith("HM3 | Chat card action failed", expect.any(Error));
         expect(button.disabled).toBe(false);
+        errorLog.mockRestore();
+    });
+
+    it("keeps a defense disabled until its promise rejects and reports the error", async () => {
+        let reject;
+        dodgeResume.mockReturnValueOnce(new Promise((_, fail) => (reject = fail)));
+        const message = root();
+        HarnMasterActor.chatListeners(message);
+        const { button, event } = click({
+            action: "dodge",
+            atkTokenId: "token-1",
+            defTokenId: "token-1",
+        });
+        const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+        message.dispatch(event);
+        expect(dodgeResume).toHaveBeenCalledOnce();
+        expect(button.disabled).toBe(true);
+        reject(new Error("defense failed"));
+        await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalledOnce());
+        expect(button.disabled).toBe(false);
+        expect(errorLog).toHaveBeenCalledWith("HM3 | Chat card action failed", expect.any(Error));
         errorLog.mockRestore();
     });
 
