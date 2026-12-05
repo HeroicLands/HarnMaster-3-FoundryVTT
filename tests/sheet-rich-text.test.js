@@ -11,7 +11,10 @@ import {
 } from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
-vi.mock("../module/utility.js", () => ({}));
+vi.mock("../module/utility.js", () => ({
+    aeDuration: vi.fn(() => "duration"),
+    aeChanges: vi.fn(() => "changes"),
+}));
 vi.mock("../module/macros.js", () => ({}));
 vi.mock("../module/effect.js", () => ({ onManageActiveEffect: vi.fn() }));
 
@@ -152,6 +155,7 @@ describe("esoteric edit controls", () => {
             settings: { get: () => false },
             documentTypes: { Macro: [] },
         };
+        const effect = { id: "effect-1", name: "Effect", sourceName: "Source", disabled: false };
         const actor = {
             type: "container",
             isOwner: false,
@@ -162,7 +166,7 @@ describe("esoteric edit controls", () => {
                 capacity: { max: 1, value: 0 },
             },
             items: [],
-            effects: [],
+            effects: [effect],
             getRollData: () => ({ level: 7 }),
         };
         const result = await sheetClass.prototype._prepareContext.call(
@@ -174,6 +178,15 @@ describe("esoteric edit controls", () => {
             },
             {},
         );
+        expect(result.effects[effect.id]).toEqual({
+            id: effect.id,
+            label: "Effect",
+            sourceName: "Source",
+            duration: "duration",
+            source: effect,
+            changes: "changes",
+            disabled: false,
+        });
         expect(result.enrichedDescription).toBe("enriched:A @UUID[Item.example] link");
         expect(enrichHTML).toHaveBeenCalledWith(actor.system.description, {
             relativeTo: actor,
@@ -620,12 +633,13 @@ describe("esoteric edit controls", () => {
                     throw new Error("legacy skill.data");
                 },
             });
+            const effect = { id: "effect-1", sourceName: "Source" };
             const item = {
                 type,
                 uuid: `Actor.a.Item.${type}`,
                 isOwner: true,
                 system: { description: "Level [[@level]]" },
-                effects: [],
+                effects: [effect],
                 getRollData: () => ({ level: 7 }),
             };
             Object.defineProperty(item, "data", {
@@ -638,6 +652,12 @@ describe("esoteric edit controls", () => {
             sheet.document = item;
             sheet.actor = { items: [], itemTypes: { skill: [skill] } };
             const context = await sheet._prepareContext({});
+            expect(context.effects[effect.id]).toEqual({
+                source: "Source",
+                duration: "duration",
+                data: effect,
+                changes: "changes",
+            });
             expect(enrichHTML).toHaveBeenCalledWith(item.system.description, {
                 relativeTo: item,
                 secrets: true,

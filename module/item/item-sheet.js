@@ -182,14 +182,12 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
 
         data.effects = {};
         this.item.effects.forEach((effect) => {
-            effect._getSourceName().then(() => {
-                data.effects[effect.id] = {
-                    source: effect.sourceName,
-                    duration: utility.aeDuration(effect),
-                    data: effect,
-                    changes: utility.aeChanges(effect),
-                };
-            });
+            data.effects[effect.id] = {
+                source: effect.sourceName,
+                duration: utility.aeDuration(effect),
+                data: effect,
+                changes: utility.aeChanges(effect),
+            };
         });
 
         return data;

@@ -224,22 +224,16 @@ export async function meleeAttack(attackToken, defendToken, weaponItem = null) {
         return null;
     }
 
-    const measurement = measureTargetDistance(attackToken, defendToken);
-    const targetRange = measurement.distance;
-    if (targetRange === null) {
-        const reason =
-            measurement.status === "units" ?
-                "The scene units are not recognized."
-            :   "The token distance is unavailable.";
+    const measurement = measureMeleeReach(attackToken, defendToken);
+    if (measurement.within === null) {
         const confirmed = await foundry.applications.api.DialogV2.confirm({
             window: { title: "Melee range" },
-            content: `<p>${reason} Is the target within five feet?</p>`,
+            content: `<p>The token distance is unavailable. Is the target within ${measurement.gridded ? "one grid space" : "five feet"}?</p>`,
             rejectClose: false,
         });
         if (!confirmed) return null;
-    }
-    if (targetRange > 5 + 1e-9) {
-        const msg = `Target ${defendToken.name} is outside of melee range for attacker ${attackToken.name}; range=${targetRange} feet.`;
+    } else if (!measurement.within) {
+        const msg = `Target ${defendToken.name} is outside of melee range for attacker ${attackToken.name}.`;
         console.warn(msg);
         ui.notifications.warn(msg);
         return null;
@@ -1493,6 +1487,23 @@ export async function getItem(itemName, type, actor) {
     }
 
     return item;
+}
+
+function measureMeleeReach(sourceToken, targetToken) {
+    const gridded = typeof canvas !== "undefined" && canvas?.grid?.isGridless === false;
+    if (typeof canvas !== "undefined" && canvas?.scene?.getFlag("hm3", "isTotm"))
+        return { gridded, within: true };
+    if (gridded) {
+        const source = canvas.tokens?.get?.(sourceToken.id);
+        const target = canvas.tokens?.get?.(targetToken.id);
+        const spaces =
+            source?.center && target?.center ?
+                canvas.grid.measurePath?.([source.center, target.center])?.spaces
+            :   undefined;
+        return { gridded, within: Number.isFinite(spaces) && spaces >= 0 ? spaces <= 1 : null };
+    }
+    const distance = measureTargetDistance(sourceToken, targetToken).distance;
+    return { gridded, within: distance === null ? null : distance <= 5 + 1e-9 };
 }
 
 /** Calculate the distance in feet, or return null when it cannot be measured. */

@@ -182,16 +182,36 @@ describe("missile attack range defaults", () => {
         expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
     });
 
-    it("does not allow a ten-foot grid space as five-foot melee reach", async () => {
+    it("allows melee at one grid space even when that space is ten feet", async () => {
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate },
+                api: { DialogV2: { prompt: vi.fn(async () => null) } },
+            },
+        });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "ft" }, getFlag: () => false },
+            tokens: { get: (id) => centers.get(id) },
+            grid: { measurePath: () => ({ distance: 10, spaces: 1 }), isGridless: false },
+        });
+        await meleeAttack(attack, defend, bow);
+        expect(renderTemplate).toHaveBeenCalled();
+        expect(ui.notifications.warn).not.toHaveBeenCalled();
+    });
+
+    it("rejects melee beyond one grid space", async () => {
         const warn = vi.fn();
         vi.stubGlobal("ui", { notifications: { warn } });
         vi.stubGlobal("canvas", {
             scene: { grid: { units: "ft" }, getFlag: () => false },
             tokens: { get: (id) => centers.get(id) },
-            grid: { measurePath: () => ({ distance: 10, spaces: 1 }), distance: 10 },
+            grid: { measurePath: () => ({ distance: 20, spaces: 2 }), isGridless: false },
         });
         expect(await meleeAttack(attack, defend)).toBeNull();
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining("10 feet"));
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
     });
 });
 
