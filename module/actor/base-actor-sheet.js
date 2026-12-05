@@ -4,6 +4,13 @@ import { HarnMasterActor } from "./actor.js";
 import * as utility from "../utility.js";
 import * as macros from "../macros.js";
 import { onManageActiveEffect } from "../effect.js";
+import {
+    currentFormData,
+    finishRichTextReplacement,
+    prepareRichTextReplacement,
+    waitForRichTextBeforeClose,
+    watchRichText,
+} from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -93,6 +100,29 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
     #dragDrop = null;
 
     /** @override */
+    _replaceHTML(result, content, options) {
+        if (!prepareRichTextReplacement(this)) return;
+        try {
+            return super._replaceHTML(result, content, options);
+        } finally {
+            finishRichTextReplacement(this);
+        }
+    }
+
+    /** @override */
+    async _preClose(options) {
+        await waitForRichTextBeforeClose(this);
+        await super._preClose(options);
+    }
+
+    /** @override */
+    _processFormData(event, form, formData) {
+        return currentFormData(this, event, formData, () =>
+            super._processFormData(event, form, formData),
+        );
+    }
+
+    /** @override */
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         const isOwner = this.document.isOwner;
@@ -116,6 +146,16 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
         });
         data.items.sort((a, b) => (a.sort || 0) - (b.sort || 0));
         data.adata = data.actor.system;
+        const { TextEditor } = foundry.applications.ux;
+        const enrichmentOptions = {
+            relativeTo: this.document,
+            secrets: isOwner,
+            rollData: this.document.getRollData(),
+        };
+        [data.enrichedDescription, data.enrichedBiography] = await Promise.all([
+            TextEditor.implementation.enrichHTML(data.adata.description ?? "", enrichmentOptions),
+            TextEditor.implementation.enrichHTML(data.adata.biography ?? "", enrichmentOptions),
+        ]);
         data.labels = this.actor.labels || {};
         data.filters = this._filters;
 
@@ -580,6 +620,7 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;
+        watchRichText(this);
 
         // Hold one bound reference per instance. _onRender runs on every render
         // and `this.element` persists, so a fresh `.bind()` each time would
