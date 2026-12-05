@@ -20,7 +20,7 @@ describe("character movement mode", () => {
             adata: { move: { effective: 45, base: null } },
         });
         expect(html).toContain('aria-label="Automatic base movement"');
-        expect(html).toContain('value="50" readonly');
+        expect(html).toMatch(/value="50"\s+readonly/);
         expect(html).not.toContain('name="system.move.base"');
     });
 
@@ -41,18 +41,42 @@ describe("character movement mode", () => {
         const target = { value: mode, disabled: false, matches: () => true };
         const event = { target, stopImmediatePropagation: vi.fn() };
         const actor = {
-            system: { abilities: { agility: { base: 10 } } },
-            update: vi.fn().mockResolvedValue(undefined),
+            system: {
+                abilities: { agility: { base: 10 } },
+                move: { base: mode === "automatic" ? 20 : null },
+            },
+            update: vi.fn(),
         };
+        actor.update.mockImplementation(async (update) => {
+            actor.system.move.base = update["system.move.base"];
+        });
         await changeMovementMode(event, actor);
         expect(event.stopImmediatePropagation).toHaveBeenCalledOnce();
         expect(actor.update).toHaveBeenCalledWith({ "system.move.base": value });
+        expect(target.disabled).toBe(false);
+        expect(target.value).toBe(mode);
+    });
+
+    it.each([
+        ["automatic", 0, "manual"],
+        ["manual", null, "automatic"],
+    ])("restores the stored mode when a %s update is cancelled", async (mode, base, storedMode) => {
+        const target = { value: mode, disabled: false, matches: () => true };
+        const actor = {
+            system: { abilities: { agility: { base: 10 } }, move: { base } },
+            update: vi.fn().mockResolvedValue(undefined),
+        };
+        await changeMovementMode({ target, stopImmediatePropagation: vi.fn() }, actor);
+        expect(target.value).toBe(storedMode);
         expect(target.disabled).toBe(false);
     });
 
     it("restores the selection if updating fails", async () => {
         const target = { value: "automatic", disabled: false, matches: () => true };
-        const actor = { update: vi.fn().mockRejectedValue(new Error("failed")) };
+        const actor = {
+            system: { move: { base: 0 } },
+            update: vi.fn().mockRejectedValue(new Error("failed")),
+        };
         await expect(
             changeMovementMode({ target, stopImmediatePropagation: vi.fn() }, actor),
         ).rejects.toThrow("failed");

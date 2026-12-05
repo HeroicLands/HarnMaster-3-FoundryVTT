@@ -9,17 +9,14 @@ export async function changeMovementMode(event, actor) {
     if (!select.matches("select.move-mode")) return;
     event.stopImmediatePropagation();
     const automatic = select.value === "automatic";
-    const original = automatic ? "manual" : "automatic";
     select.disabled = true;
     try {
         await actor.update({
             "system.move.base":
                 automatic ? null : Number(actor.system.abilities.agility.base ?? 0) * 5,
         });
-    } catch (error) {
-        select.value = original;
-        throw error;
     } finally {
+        select.value = actor.system.move.base == null ? "automatic" : "manual";
         select.disabled = false;
     }
 }
