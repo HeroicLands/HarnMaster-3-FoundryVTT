@@ -4,6 +4,7 @@ import { HarnMasterActor } from "./actor.js";
 import * as utility from "../utility.js";
 import * as macros from "../macros.js";
 import { onManageActiveEffect } from "../effect.js";
+import { canRefreshRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -93,6 +94,12 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
     #dragDrop = null;
 
     /** @override */
+    _canRender(options) {
+        if (super._canRender(options) === false) return false;
+        return canRefreshRichText(this.element);
+    }
+
+    /** @override */
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         const isOwner = this.document.isOwner;
@@ -117,7 +124,11 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
         data.items.sort((a, b) => (a.sort || 0) - (b.sort || 0));
         data.adata = data.actor.system;
         const { TextEditor } = foundry.applications.ux;
-        const enrichmentOptions = { relativeTo: this.document, secrets: isOwner };
+        const enrichmentOptions = {
+            relativeTo: this.document,
+            secrets: isOwner,
+            rollData: this.document.getRollData(),
+        };
         [data.enrichedDescription, data.enrichedBiography] = await Promise.all([
             TextEditor.implementation.enrichHTML(data.adata.description ?? "", enrichmentOptions),
             TextEditor.implementation.enrichHTML(data.adata.biography ?? "", enrichmentOptions),

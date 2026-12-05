@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
+import { canRefreshRichText } from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
 vi.mock("../module/utility.js", () => ({}));
@@ -90,8 +91,18 @@ describe("esoteric edit controls", () => {
                 api: { HandlebarsApplicationMixin: (base) => base },
                 sheets: {
                     ActorSheetV2: class {
+                        _canRender() {}
                         async _prepareContext() {
                             return {};
+                        }
+                    },
+                    ItemSheetV2: class {
+                        get item() {
+                            return this.document;
+                        }
+                        _canRender() {}
+                        async _prepareContext() {
+                            return { editable: true, document: this.document };
                         }
                     },
                 },
@@ -143,6 +154,7 @@ describe("esoteric edit controls", () => {
             },
             items: [],
             effects: [],
+            getRollData: () => ({ level: 7 }),
         };
         const result = await sheetClass.prototype._prepareContext.call(
             {
@@ -157,10 +169,77 @@ describe("esoteric edit controls", () => {
         expect(enrichHTML).toHaveBeenCalledWith(actor.system.description, {
             relativeTo: actor,
             secrets: false,
+            rollData: { level: 7 },
         });
         expect(enrichHTML).toHaveBeenCalledWith(actor.system.biography, {
             relativeTo: actor,
             secrets: false,
+            rollData: { level: 7 },
         });
     });
+
+    it("defers rerender while the editor contains unsaved text", () => {
+        const warn = vi.fn();
+        globalThis.ui = { notifications: { warn } };
+        const editor = { isDirty: vi.fn(() => true) };
+        const element = { querySelectorAll: () => [editor] };
+        expect(canRefreshRichText(element)).toBe(false);
+        expect(warn).toHaveBeenCalledWith("Save the open text editor to refresh this sheet.");
+        expect(sheetClass.prototype._canRender.call({ element }, {})).toBe(false);
+        editor.isDirty.mockReturnValue(false);
+        expect(canRefreshRichText(element)).toBe(true);
+        expect(sheetClass.prototype._canRender.call({ element }, {})).toBe(true);
+        expect(canRefreshRichText(null)).toBe(true);
+    });
+
+    for (const type of ["spell", "invocation", "psionic"]) {
+        it(`prepares and renders the ${type} item sheet without reading legacy data`, async () => {
+            const enrichHTML = vi.fn(async (text) => `enriched:${text}`);
+            foundry.applications.ux = { TextEditor: { implementation: { enrichHTML } } };
+            foundry.utils = { deepClone: (value) => value };
+            globalThis.CONFIG = { HM3: {} };
+            globalThis.game = { documentTypes: { Macro: [] } };
+            const skill = {
+                name: "A skill",
+                system: { type: type === "invocation" ? "Ritual" : "Magic" },
+            };
+            Object.defineProperty(skill, "data", {
+                get() {
+                    throw new Error("legacy skill.data");
+                },
+            });
+            const item = {
+                type,
+                uuid: `Actor.a.Item.${type}`,
+                isOwner: true,
+                system: { description: "Level [[@level]]" },
+                effects: [],
+                getRollData: () => ({ level: 7 }),
+            };
+            Object.defineProperty(item, "data", {
+                get() {
+                    throw new Error("legacy item.data");
+                },
+            });
+            const { HarnMasterItemSheet } = await import("../module/item/item-sheet.js");
+            const sheet = new HarnMasterItemSheet();
+            sheet.document = item;
+            sheet.actor = { items: [], itemTypes: { skill: [skill] } };
+            const context = await sheet._prepareContext({});
+            expect(enrichHTML).toHaveBeenCalledWith(item.system.description, {
+                relativeTo: item,
+                secrets: true,
+                rollData: { level: 7 },
+            });
+            const handlebars = Handlebars.create();
+            handlebars.registerHelper("localize", (key) => key);
+            handlebars.registerHelper("selectOptions", () => "");
+            handlebars.registerHelper("or", (a, b) => a || b);
+            const html = handlebars.compile(source("item", `${type}-sheet.html`))(context);
+            expect(html).toContain(`data-document-uuid="${item.uuid}"`);
+            expect(html).toContain("enriched:Level [[@level]]");
+            if (type === "spell") expect(context.convocations).toEqual(["A skill"]);
+            if (type === "invocation") expect(context.deities).toEqual(["A skill"]);
+        });
+    }
 });

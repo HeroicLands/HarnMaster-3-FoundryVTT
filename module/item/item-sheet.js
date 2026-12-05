@@ -1,6 +1,7 @@
 import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
+import { canRefreshRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -50,6 +51,14 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
                 root: true,
             },
         };
+    }
+
+    /* -------------------------------------------- */
+
+    /** @override */
+    _canRender(options) {
+        if (super._canRender(options) === false) return false;
+        return canRefreshRichText(this.element);
     }
 
     /* -------------------------------------------- */
@@ -140,7 +149,11 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
             data.enrichedDescription =
                 await foundry.applications.ux.TextEditor.implementation.enrichHTML(
                     this.item.system.description ?? "",
-                    { relativeTo: this.item, secrets: this.item.isOwner },
+                    {
+                        relativeTo: this.item,
+                        secrets: this.item.isOwner,
+                        rollData: this.item.getRollData(),
+                    },
                 );
         }
 
@@ -172,7 +185,11 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         if (!uuid) return null;
 
         const { TextEditor } = foundry.applications.ux;
-        const options = { relativeTo: this.item };
+        const options = {
+            relativeTo: this.item,
+            secrets: this.item.isOwner,
+            rollData: this.item.getRollData(),
+        };
         let page = null;
         try {
             page = await fromUuid(uuid);
