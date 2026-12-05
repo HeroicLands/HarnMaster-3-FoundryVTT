@@ -1476,7 +1476,8 @@ export async function getItem(itemName, type, actor) {
  * @param {Boolean} gridUnits If true, return in grid units, not "scene" units
  */
 export function rangeToTarget(sourceToken, targetToken, gridUnits = false) {
-    if (!sourceToken || !targetToken || !canvas.scene || !canvas.scene.grid) return 9999;
+    if (!sourceToken || !targetToken || typeof canvas === "undefined" || !canvas?.scene?.grid)
+        return 9999;
 
     // If the current scene is marked "Theatre of the Mind", then range is always 0
     if (canvas.scene.getFlag("hm3", "isTotm")) return 0;
@@ -1484,16 +1485,12 @@ export function rangeToTarget(sourceToken, targetToken, gridUnits = false) {
     const sToken = canvas.tokens.get(sourceToken.id);
     const tToken = canvas.tokens.get(targetToken.id);
 
-    const segments = [];
-    const source = sToken.center;
-    const dest = tToken.center;
-    const ray = new Ray(source, dest);
-    segments.push({ ray });
-    const distances = canvas.grid.measureDistances(segments, { gridSpaces: true });
-    const distance = distances[0];
-    console.log(`Distance = ${distance}, gridUnits=${gridUnits}`);
-    if (gridUnits) return Math.round(distance / canvas.dimensions.distance);
-    return distance;
+    if (!sToken || !tToken || !canvas.grid) return 9999;
+
+    const measurement = canvas.grid.measurePath([sToken.center, tToken.center]);
+    if (!gridUnits) return measurement.distance;
+    if (canvas.grid.isGridless) return Math.round(measurement.distance / canvas.grid.distance);
+    return measurement.spaces;
 }
 
 /**
