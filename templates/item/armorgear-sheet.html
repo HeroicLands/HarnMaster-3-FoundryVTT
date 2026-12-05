@@ -251,8 +251,18 @@
                 {{/if}}
                 <div class="description-page-content">{{{descriptionPage.html}}}</div>
             </div>
-            {{else}} {{editor idata.description target="system.description" button=true
-            editable=editable}} {{/if}}
+            {{else}} {{#if editable}}
+            <prose-mirror
+                name="system.description"
+                value="{{idata.description}}"
+                data-document-uuid="{{document.uuid}}"
+                toggled
+                relative
+                >{{{enrichedDescription}}}</prose-mirror
+            >
+            {{else}}
+            <div class="editor"><div class="editor-content">{{{enrichedDescription}}}</div></div>
+            {{/if}} {{/if}}
         </div>
 
         {{!-- Effects Tab --}}

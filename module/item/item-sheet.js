@@ -136,6 +136,13 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         }
 
         data.descriptionPage = await this.#resolveDescriptionPage();
+        if (!data.descriptionPage) {
+            data.enrichedDescription =
+                await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+                    this.item.system.description ?? "",
+                    { relativeTo: this.item, secrets: this.item.isOwner },
+                );
+        }
 
         data.effects = {};
         this.item.effects.forEach((effect) => {

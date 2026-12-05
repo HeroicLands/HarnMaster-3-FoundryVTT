@@ -116,6 +116,12 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
         });
         data.items.sort((a, b) => (a.sort || 0) - (b.sort || 0));
         data.adata = data.actor.system;
+        const { TextEditor } = foundry.applications.ux;
+        const enrichmentOptions = { relativeTo: this.document, secrets: isOwner };
+        [data.enrichedDescription, data.enrichedBiography] = await Promise.all([
+            TextEditor.implementation.enrichHTML(data.adata.description ?? "", enrichmentOptions),
+            TextEditor.implementation.enrichHTML(data.adata.biography ?? "", enrichmentOptions),
+        ]);
         data.labels = this.actor.labels || {};
         data.filters = this._filters;
 

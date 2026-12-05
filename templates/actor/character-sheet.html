@@ -133,8 +133,20 @@
                     height="300"
                     width="200" />
                 <div class="facade-description">
-                    {{editor adata.description target="system.description" button=true
-                    editable=editable}}
+                    {{#if editable}}
+                    <prose-mirror
+                        name="system.description"
+                        value="{{adata.description}}"
+                        data-document-uuid="{{document.uuid}}"
+                        toggled
+                        relative
+                        >{{{enrichedDescription}}}</prose-mirror
+                    >
+                    {{else}}
+                    <div class="editor">
+                        <div class="editor-content">{{{enrichedDescription}}}</div>
+                    </div>
+                    {{/if}}
                 </div>
             </div>
         </div>
@@ -678,8 +690,20 @@
                             ></a>
                         </h3>
                         <div class="description">
-                            {{editor adata.biography target="system.biography" button=true
-                            editable=editable}}
+                            {{#if editable}}
+                            <prose-mirror
+                                name="system.biography"
+                                value="{{adata.biography}}"
+                                data-document-uuid="{{document.uuid}}"
+                                toggled
+                                relative
+                                >{{{enrichedBiography}}}</prose-mirror
+                            >
+                            {{else}}
+                            <div class="editor">
+                                <div class="editor-content">{{{enrichedBiography}}}</div>
+                            </div>
+                            {{/if}}
                         </div>
                     </div>
                 </div>
