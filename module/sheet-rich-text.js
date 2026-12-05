@@ -1,7 +1,15 @@
 const FIELDS = new Set(["system.description", "system.biography"]);
 const baselines = new WeakMap();
 const watched = new WeakSet();
+const pending = new WeakMap();
+const frozen = new WeakMap();
 const sourceSelector = ":scope > .source-editor";
+
+function allEditors(sheet) {
+    return [...(sheet.element?.querySelectorAll("prose-mirror") ?? [])].filter((editor) =>
+        FIELDS.has(editor.name),
+    );
+}
 
 function currentField(sheet, editor) {
     return sheet.document.system[editor.name.slice("system.".length)] ?? "";
@@ -22,15 +30,15 @@ function warning() {
     );
 }
 
-/** Record what an editor started with so another user's text is never overwritten silently. */
+/** Record the raw document value that was rendered before the editor opened. */
 export function watchRichText(sheet) {
-    for (const editor of sheet.element?.querySelectorAll("prose-mirror") ?? []) {
-        if (!FIELDS.has(editor.name) || watched.has(editor)) continue;
+    for (const editor of allEditors(sheet)) {
+        if (watched.has(editor)) continue;
         watched.add(editor);
         editor.addEventListener("open", () => {
             baselines.set(editor, {
                 editorValue: editor.value,
-                documentValue: currentField(sheet, editor),
+                documentValue: editor.dataset.originalValue ?? "",
             });
         });
         editor.addEventListener("save", (event) => {
@@ -43,12 +51,6 @@ export function watchRichText(sheet) {
     }
 }
 
-function pendingEditors(sheet) {
-    return [...(sheet.element?.querySelectorAll("prose-mirror") ?? [])].filter(
-        (editor) => editor.open && FIELDS.has(editor.name),
-    );
-}
-
 /** Restrict change submissions to their changed field and prevent stale full-form submissions. */
 export function currentFormData(sheet, event, formData, fallback) {
     const name = event?.type === "change" ? event.target?.name : undefined;
@@ -56,62 +58,128 @@ export function currentFormData(sheet, event, formData, fallback) {
         return foundry.utils.expandObject({ [name]: formData.object[name] });
     }
     if (
-        pendingEditors(sheet).some((editor) => {
-            const baseline = baselines.get(editor);
-            return (
-                editor.querySelector(sourceSelector) ||
-                !baseline ||
-                editor.value !== baseline.editorValue
-            );
-        })
+        allEditors(sheet)
+            .filter((editor) => editor.open)
+            .some((editor) => {
+                const baseline = baselines.get(editor);
+                return (
+                    editor.querySelector(sourceSelector) ||
+                    !baseline ||
+                    editor.value !== baseline.editorValue
+                );
+            })
     )
         throw new Error("Save the open text editor before submitting this sheet.");
     return fallback();
 }
 
-/** Save only open, changed prose fields before a sheet replaces its form. */
-export async function saveOpenRichText(sheet) {
-    const editors = pendingEditors(sheet);
+function thaw(sheet) {
+    const prior = frozen.get(sheet);
+    if (!prior) return;
+    for (const { editor, disabled, inert } of prior) {
+        editor.disabled = disabled;
+        editor.inert = inert;
+    }
+    frozen.delete(sheet);
+}
+
+/**
+ * Check drafts at the moment a sheet would replace its HTML. A targeted save
+ * queues a fresh render; until then the old form stays visible and editors are
+ * frozen so no second draft can be lost during the update.
+ */
+export function prepareRichTextReplacement(sheet) {
+    if (pending.has(sheet)) return false;
+    const editors = allEditors(sheet);
     const dirty = [];
-    for (const editor of editors) {
+    for (const editor of editors.filter((entry) => entry.open)) {
         const baseline = baselines.get(editor);
         if (editor.querySelector(sourceSelector)) {
             ui.notifications.warn(
                 "Close the HTML source editor to refresh this sheet; your draft is still open.",
             );
-            throw new Error("The HTML source editor is open.");
+            return false;
         }
-        if (!baseline) throw new Error("The text editor is not ready to refresh.");
+        if (!baseline) {
+            ui.notifications.warn("The text editor is opening; try refreshing the sheet again.");
+            return false;
+        }
         if (conflict(sheet, editor, baseline)) {
             warning();
-            throw new Error("The text changed elsewhere while the editor was open.");
+            return false;
         }
         if (editor.value !== baseline.editorValue) dirty.push(editor);
     }
-    if (!dirty.length) return false;
-    const values = Object.fromEntries(dirty.map((editor) => [editor.name, editor.value]));
-    const prior = dirty.map((editor) => ({ disabled: editor.disabled, inert: editor.inert }));
-    dirty.forEach((editor) => {
-        editor.disabled = true;
-        editor.inert = true;
-    });
-    try {
-        await sheet.document.update(values);
-        for (const [name, value] of Object.entries(values)) {
-            if (sheet.document.system[name.slice("system.".length)] !== value) {
-                throw new Error(`Unable to save ${name} before refreshing the sheet.`);
-            }
-        }
+    if (!dirty.length) {
         // A detached old editor must not submit stale form fields on disconnect.
-        for (const editor of dirty) {
+        for (const editor of editors.filter((entry) => entry.open)) {
             editor.addEventListener("change", (event) => event.stopPropagation(), { once: true });
         }
-    } catch (error) {
-        dirty.forEach((editor, index) => {
-            editor.disabled = prior[index].disabled;
-            editor.inert = prior[index].inert;
-        });
-        throw error;
+        return true;
     }
-    return true;
+    const values = Object.fromEntries(dirty.map((editor) => [editor.name, editor.value]));
+    if (!frozen.has(sheet)) {
+        frozen.set(
+            sheet,
+            editors.map((editor) => ({ editor, disabled: editor.disabled, inert: editor.inert })),
+        );
+    }
+    for (const editor of editors) {
+        editor.disabled = true;
+        editor.inert = true;
+    }
+    const saving = Promise.resolve()
+        .then(() => sheet.document.update(values))
+        .then(() => {
+            for (const [name, value] of Object.entries(values)) {
+                if (sheet.document.system[name.slice("system.".length)] !== value) {
+                    throw new Error(`Unable to save ${name} before refreshing the sheet.`);
+                }
+            }
+            for (const editor of dirty) {
+                baselines.set(editor, {
+                    editorValue: editor.value,
+                    documentValue: currentField(sheet, editor),
+                });
+            }
+        });
+    pending.set(sheet, saving);
+    saving
+        .then(() => {
+            pending.delete(sheet);
+            return sheet.render();
+        })
+        .then(() => {
+            thaw(sheet);
+        })
+        .catch((error) => {
+            pending.delete(sheet);
+            thaw(sheet);
+            console.error(error);
+            ui.notifications.error(
+                "Could not save the open text editor; your draft is still open.",
+            );
+        });
+    return false;
+}
+
+/** Wait for an in-flight draft save before closing the sheet. */
+export async function waitForRichTextBeforeClose(sheet) {
+    const saving = pending.get(sheet);
+    if (saving) await saving;
+    for (const editor of allEditors(sheet).filter((entry) => entry.open)) {
+        const baseline = baselines.get(editor);
+        if (
+            editor.querySelector(sourceSelector) ||
+            (baseline && conflict(sheet, editor, baseline))
+        ) {
+            warning();
+            throw new Error("Copy the open text draft before closing the sheet.");
+        }
+    }
+}
+
+/** Restore any prior controls after a replacement succeeds or fails. */
+export function finishRichTextReplacement(sheet) {
+    thaw(sheet);
 }

@@ -1,7 +1,13 @@
 import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
-import { currentFormData, saveOpenRichText, watchRichText } from "../sheet-rich-text.js";
+import {
+    currentFormData,
+    finishRichTextReplacement,
+    prepareRichTextReplacement,
+    waitForRichTextBeforeClose,
+    watchRichText,
+} from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -56,10 +62,19 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     /* -------------------------------------------- */
 
     /** @override */
-    async _preRender(context, options) {
-        await super._preRender(context, options);
-        if (await saveOpenRichText(this))
-            Object.assign(context, await this._prepareContext(options));
+    _replaceHTML(result, content, options) {
+        if (!prepareRichTextReplacement(this)) return;
+        try {
+            return super._replaceHTML(result, content, options);
+        } finally {
+            finishRichTextReplacement(this);
+        }
+    }
+
+    /** @override */
+    async _preClose(options) {
+        await waitForRichTextBeforeClose(this);
+        await super._preClose(options);
     }
 
     /** @override */

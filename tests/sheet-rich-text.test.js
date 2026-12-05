@@ -2,7 +2,13 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
-import { currentFormData, saveOpenRichText, watchRichText } from "../module/sheet-rich-text.js";
+import {
+    currentFormData,
+    finishRichTextReplacement,
+    prepareRichTextReplacement,
+    waitForRichTextBeforeClose,
+    watchRichText,
+} from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
 vi.mock("../module/utility.js", () => ({}));
@@ -71,6 +77,7 @@ describe("sheet rich text", () => {
                     const editable = template({ ...context, editable: true }).replace(/\s+/g, " ");
                     expect(editable).toContain('<prose-mirror name="system.');
                     expect(editable).toContain('data-document-uuid="Actor.a.Item.b"');
+                    expect(editable).toMatch(/data-original-value="[^"\n]*&lt;p/);
                     expect(editable).toMatch(/value="[^"\n]*&lt;p/);
                     expect(editable).toMatch(/ toggled relative\s*>/);
                     const readonly = template({ ...context, editable: false });
@@ -180,66 +187,77 @@ describe("esoteric edit controls", () => {
         });
     });
 
-    function editorFixture() {
+    function makeEditor(name, initial) {
         const listeners = new Map();
         const editor = {
             open: true,
-            name: "system.description",
-            value: "old",
+            name,
+            value: initial,
+            dataset: { originalValue: initial },
             disabled: false,
             inert: false,
             isDirty: () => true,
             source: null,
             querySelector: () => editor.source,
-            addEventListener: vi.fn((name, callback) => listeners.set(name, callback)),
+            addEventListener: vi.fn((type, callback) => listeners.set(type, callback)),
         };
+        return { editor, listeners };
+    }
+
+    function editorFixture() {
+        const field = makeEditor("system.description", "old");
         const document = {
             name: "Original name",
-            system: { description: "old" },
+            system: { description: "old", biography: "bio" },
             update: vi.fn(async (changes) => {
                 document.system.description = changes["system.description"];
             }),
         };
-        const sheet = { element: { querySelectorAll: () => [editor] }, document };
+        const editors = [field.editor];
+        const sheet = {
+            element: { querySelectorAll: () => editors },
+            document,
+            render: vi.fn(() => new Promise(() => {})),
+        };
         watchRichText(sheet);
-        listeners.get("open")();
-        return { sheet, document, editor, listeners };
+        field.listeners.get("open")();
+        return { sheet, document, editors, ...field };
     }
 
-    it("saves only the edited field and rebuilds context after another user's unrelated change", async () => {
+    it("saves only the edited field and queues a fresh render after an unrelated change", async () => {
         const { sheet, document, editor, listeners } = editorFixture();
         editor.value = "draft";
         document.name = "GM's new name";
-        const context = { name: "stale", description: "old" };
-        sheet._prepareContext = vi.fn(async () => ({
-            name: document.name,
-            description: document.system.description,
-        }));
-        await sheetClass.prototype._preRender.call(sheet, context, {});
-        expect(document.update).toHaveBeenCalledWith({ "system.description": "draft" });
-        expect(context).toEqual({ name: "GM's new name", description: "draft" });
+        expect(prepareRichTextReplacement(sheet)).toBe(false);
         expect(editor.disabled).toBe(true);
         expect(editor.inert).toBe(true);
+        await vi.waitFor(() => expect(sheet.render).toHaveBeenCalled());
+        expect(document.update).toHaveBeenCalledWith({ "system.description": "draft" });
+        expect(document.name).toBe("GM's new name");
+        expect(prepareRichTextReplacement(sheet)).toBe(true);
         const stopPropagation = vi.fn();
         listeners.get("change")({ stopPropagation });
         expect(stopPropagation).toHaveBeenCalledOnce();
+        finishRichTextReplacement(sheet);
     });
 
-    it("ignores closed editors and selection-only transactions", async () => {
+    it("ignores closed editors and selection-only transactions", () => {
         const { sheet, document, editor } = editorFixture();
-        expect(await saveOpenRichText(sheet)).toBe(false);
+        expect(prepareRichTextReplacement(sheet)).toBe(true);
         editor.open = false;
         editor.value = "draft";
-        expect(await saveOpenRichText(sheet)).toBe(false);
+        expect(prepareRichTextReplacement(sheet)).toBe(true);
         expect(document.update).not.toHaveBeenCalled();
     });
 
-    it("protects a draft when the same field changed remotely", async () => {
+    it("detects a remote change that arrives while an editor is opening", () => {
         const { sheet, document, editor, listeners } = editorFixture();
         globalThis.ui = { notifications: { warn: vi.fn() } };
-        editor.value = "my draft";
         document.system.description = "GM's revised text";
-        await expect(saveOpenRichText(sheet)).rejects.toThrow(/changed elsewhere/);
+        // The editor opened with the original rendered value despite the newer document.
+        listeners.get("open")();
+        editor.value = "my draft";
+        expect(prepareRichTextReplacement(sheet)).toBe(false);
         expect(document.update).not.toHaveBeenCalled();
         expect(editor.value).toBe("my draft");
         const event = { preventDefault: vi.fn() };
@@ -248,13 +266,53 @@ describe("esoteric edit controls", () => {
         expect(ui.notifications.warn).toHaveBeenCalled();
     });
 
-    it("refuses refresh in HTML source mode and limits other change submissions to their field", async () => {
+    it("keeps every editor inert while a targeted save is pending", async () => {
+        const { sheet, document, editor, editors } = editorFixture();
+        const second = makeEditor("system.biography", "bio");
+        editors.push(second.editor);
+        watchRichText(sheet);
+        second.listeners.get("open")();
+        editor.value = "draft";
+        let finishUpdate;
+        document.update.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    finishUpdate = () => {
+                        document.system.description = "draft";
+                        resolve();
+                    };
+                }),
+        );
+        expect(prepareRichTextReplacement(sheet)).toBe(false);
+        expect(editor.inert).toBe(true);
+        expect(second.editor.inert).toBe(true);
+        await vi.waitFor(() => expect(finishUpdate).toBeTypeOf("function"));
+        let closed = false;
+        const closing = waitForRichTextBeforeClose(sheet).then(() => {
+            closed = true;
+        });
+        await Promise.resolve();
+        expect(closed).toBe(false);
+        // An inert control cannot accept a user's second edit during the save.
+        if (!second.editor.inert) second.editor.value = "would be lost";
+        expect(second.editor.value).toBe("bio");
+        finishUpdate();
+        await closing;
+        expect(closed).toBe(true);
+        await vi.waitFor(() => expect(sheet.render).toHaveBeenCalled());
+        expect(second.editor.inert).toBe(true);
+        expect(prepareRichTextReplacement(sheet)).toBe(true);
+        finishRichTextReplacement(sheet);
+        expect(second.editor.inert).toBe(false);
+    });
+
+    it("refuses refresh in HTML source mode and limits other change submissions to their field", () => {
         const { sheet, document, editor } = editorFixture();
         globalThis.ui = { notifications: { warn: vi.fn() } };
         editor.source = { value: "source-only edit" };
         editor.value = editor.source.value;
         editor.isDirty = () => false;
-        await expect(saveOpenRichText(sheet)).rejects.toThrow(/source editor is open/);
+        expect(prepareRichTextReplacement(sheet)).toBe(false);
         expect(document.update).not.toHaveBeenCalled();
         expect(editor.source.value).toBe("source-only edit");
         foundry.utils = { expandObject: (object) => object };
@@ -272,14 +330,15 @@ describe("esoteric edit controls", () => {
         );
     });
 
-    it("keeps the live draft editable if the targeted update is rejected or cancelled", async () => {
-        const { sheet, document, editor, listeners } = editorFixture();
+    it("keeps live drafts editable if a targeted update is cancelled", async () => {
+        const { sheet, document, editor } = editorFixture();
+        globalThis.ui = { notifications: { error: vi.fn() } };
         editor.value = "draft";
         document.update = vi.fn(async () => {});
-        await expect(saveOpenRichText(sheet)).rejects.toThrow(/Unable to save/);
+        expect(prepareRichTextReplacement(sheet)).toBe(false);
+        await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalled());
         expect(editor.disabled).toBe(false);
         expect(editor.inert).toBe(false);
-        expect(listeners.has("change")).toBe(false);
         expect(editor.value).toBe("draft");
     });
 

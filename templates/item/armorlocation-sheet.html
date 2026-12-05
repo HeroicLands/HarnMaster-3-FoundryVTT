@@ -149,7 +149,8 @@
             </div>
             {{else}}
             {{#if editable}}
-<prose-mirror name="system.description" value="{{idata.description}}" data-document-uuid="{{document.uuid}}" toggled relative>{{{enrichedDescription}}}</prose-mirror>
+<prose-mirror name="system.description" value="{{idata.description}}" data-original-value="{{idata.description}}"
+data-document-uuid="{{document.uuid}}" toggled relative>{{{enrichedDescription}}}</prose-mirror>
 {{else}}
 <div class="editor"><div class="editor-content">{{{enrichedDescription}}}</div></div>
 {{/if}}
