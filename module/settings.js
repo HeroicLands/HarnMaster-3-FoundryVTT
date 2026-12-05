@@ -112,17 +112,4 @@ export const registerSystemSettings = function () {
         default: "",
         type: String,
     });
-
-    game.settings.register("hm3", "distanceUnits", {
-        name: "Distance Units",
-        hint: "What units should be used for a missile weapon's short/medium/long/extreme range attributes?",
-        scope: "world",
-        config: true,
-        default: "scene",
-        type: String,
-        choices: {
-            scene: "Scene Units (e.g. feet)",
-            grid: "Grid Units (e.g. hexes or squares)",
-        },
-    });
 };

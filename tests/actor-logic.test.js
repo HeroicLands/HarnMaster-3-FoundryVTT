@@ -420,22 +420,19 @@ describe("injurySeverity", () => {
 });
 
 describe("calcEffectiveMove", () => {
-    it("subtracts the penalty in hexes when the base move is under 25", () => {
-        expect(calcEffectiveMove(10, 10, 3)).toBe(7);
-        expect(calcEffectiveMove(24, 24, 2)).toBe(22);
-    });
-
-    it("subtracts five per penalty point when the base move is 25 or more", () => {
-        expect(calcEffectiveMove(30, 25, 2)).toBe(20);
+    it("subtracts five feet per penalty point for every move", () => {
+        expect(calcEffectiveMove(10, 1)).toBe(5);
+        expect(calcEffectiveMove(24, 2)).toBe(14);
+        expect(calcEffectiveMove(30, 2)).toBe(20);
     });
 
     it("never goes below zero", () => {
-        expect(calcEffectiveMove(4, 10, 9)).toBe(0);
-        expect(calcEffectiveMove(10, 30, 5)).toBe(0);
+        expect(calcEffectiveMove(4, 9)).toBe(0);
+        expect(calcEffectiveMove(10, 5)).toBe(0);
     });
 
     it("is unchanged with no penalty", () => {
-        expect(calcEffectiveMove(12, 12, 0)).toBe(12);
+        expect(calcEffectiveMove(12, 0)).toBe(12);
     });
 });
 

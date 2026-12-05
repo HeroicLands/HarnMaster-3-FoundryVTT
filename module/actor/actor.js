@@ -365,7 +365,10 @@ export class HarnMasterActor extends Actor {
         actorData.encumbrance = encumbrance;
 
         // Setup temporary work values masking the base values
-        eph.move = actorData.move.base;
+        eph.move =
+            this.type === "character" && actorData.move.base == null ?
+                actorData.abilities.agility.base * 5
+            :   actorData.move.base;
         eph.fatigue = actorData.fatigue;
         eph.strength = actorData.abilities.strength.base;
         eph.stamina = actorData.abilities.stamina.base;
@@ -460,16 +463,8 @@ export class HarnMasterActor extends Actor {
 
         HarnMasterActor.calcShockIndex(this);
 
-        // Calculate current Move speed.  Cannot go below 0
-        // HEURISTIC: Assume if base move < 25 that user is specifying hexes for movement (use PP as penalty);
-        // 25+ means they are specifying feet (and use PP*5 as penalty); unlikely many characters will have
-        // a base Agility of <= 4 and will want to specify the base move speed in feet.
-        // Eventually we will standardize on "feet" and this heuristic can be removed.
-        actorData.move.effective = calcEffectiveMove(
-            eph.move,
-            actorData.move.base,
-            actorData.physicalPenalty,
-        );
+        // Move is in feet; a physical penalty point costs five feet.
+        actorData.move.effective = calcEffectiveMove(eph.move, actorData.physicalPenalty);
 
         // Setup effective abilities (accounting for UP and PP)
         this._setupEffectiveAbilities(actorData);

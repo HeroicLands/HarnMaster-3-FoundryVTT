@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readFileSync } from "node:fs";
+import Handlebars from "handlebars";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { missileAttack, rangeToTarget } from "../module/combat.js";
+import { meleeAttack, missileAttack, rangeToTarget } from "../module/combat.js";
 import { DiceHM3 } from "../module/dice-hm3.js";
 
 const source = { id: "source" };
@@ -13,51 +15,79 @@ const centers = new Map([
 afterEach(() => vi.unstubAllGlobals());
 
 describe("v14 combat range", () => {
-    function setCanvas({ distance, spaces, gridless = false, totm = false } = {}) {
+    function setCanvas({ distance, spaces, gridless = false, totm = false, units = "ft" } = {}) {
         const measurePath = vi.fn(() => ({ distance, spaces }));
         vi.stubGlobal("canvas", {
-            scene: { grid: {}, getFlag: () => totm },
+            scene: { grid: { units }, getFlag: () => totm },
             tokens: { get: (id) => centers.get(id) },
             grid: { measurePath, isGridless: gridless, distance: 5 },
         });
         return measurePath;
     }
 
-    it("uses v14 scene distance for ranged attacks and spaces for adjacent melee", () => {
+    it("uses v14 scene distance in feet for combat", () => {
         const measurePath = setCanvas({ distance: 5, spaces: 1 });
         expect(rangeToTarget(source, target)).toBe(5);
-        expect(rangeToTarget(source, target, true)).toBe(1);
         expect(measurePath).toHaveBeenCalledWith([
             centers.get("source").center,
             centers.get("target").center,
         ]);
     });
 
-    it("retains zero for one space and distinguishes farther gridded tokens", () => {
+    it("retains zero and distinguishes farther gridded tokens", () => {
         setCanvas({ distance: 0, spaces: 0 });
-        expect(rangeToTarget(source, target, true)).toBe(0);
+        expect(rangeToTarget(source, target)).toBe(0);
         setCanvas({ distance: 10, spaces: 2 });
-        expect(rangeToTarget(source, target, true)).toBe(2);
+        expect(rangeToTarget(source, target)).toBe(10);
     });
 
-    it("uses distance divided by the scene grid distance for gridless melee", () => {
+    it("uses measured feet for gridless scenes", () => {
         setCanvas({ distance: 5, spaces: 0, gridless: true });
-        expect(rangeToTarget(source, target, true)).toBe(1);
+        expect(rangeToTarget(source, target)).toBe(5);
         setCanvas({ distance: 7.4, spaces: 0, gridless: true });
         expect(rangeToTarget(source, target)).toBe(7.4);
-        expect(rangeToTarget(source, target, true)).toBe(1);
         setCanvas({ distance: 7.5, spaces: 0, gridless: true });
-        expect(rangeToTarget(source, target, true)).toBe(2);
+        expect(rangeToTarget(source, target)).toBe(7.5);
+    });
+
+    it("accepts foot labels and refuses to treat other scene units as feet", () => {
+        for (const units of ["ft", "FT.", "foot", "feet", "'", "′"]) {
+            setCanvas({ distance: 5, spaces: 1, units });
+            expect(rangeToTarget(source, target), units).toBe(5);
+        }
+        for (const units of ["", "hexes"]) {
+            const measurePath = setCanvas({ distance: 5, spaces: 1, units });
+            expect(rangeToTarget(source, target), units).toBeNull();
+            expect(measurePath).not.toHaveBeenCalled();
+        }
+    });
+
+    it("converts metric distance to feet", () => {
+        setCanvas({ distance: 1.524, units: "m" });
+        expect(rangeToTarget(source, target)).toBeCloseTo(5);
+        setCanvas({ distance: 3.048, units: "meters" });
+        expect(rangeToTarget(source, target)).toBeCloseTo(10);
+    });
+
+    it("recognizes full centimeter and kilometer labels", () => {
+        for (const units of ["centimeter", "centimeters", "centimetre", "centimetres"]) {
+            setCanvas({ distance: 152.4, units });
+            expect(rangeToTarget(source, target), units).toBeCloseTo(5);
+        }
+        for (const units of ["kilometer", "kilometers", "kilometre", "kilometres"]) {
+            setCanvas({ distance: 0.001524, units });
+            expect(rangeToTarget(source, target), units).toBeCloseTo(5);
+        }
     });
 
     it("honors theatre of the mind and refuses missing canvas tokens", () => {
         const measurePath = setCanvas({ totm: true });
-        expect(rangeToTarget(source, target, true)).toBe(0);
+        expect(rangeToTarget(source, target)).toBe(0);
         expect(measurePath).not.toHaveBeenCalled();
         setCanvas({ distance: 5, spaces: 1 });
-        expect(rangeToTarget(source, { id: "missing" })).toBe(9999);
+        expect(rangeToTarget(source, { id: "missing" })).toBeNull();
         vi.stubGlobal("canvas", undefined);
-        expect(rangeToTarget(source, target)).toBe(9999);
+        expect(rangeToTarget(source, target)).toBeNull();
     });
 });
 
@@ -86,7 +116,7 @@ describe("missile attack range defaults", () => {
         },
     };
 
-    async function dialogFor({ totm }) {
+    async function dialogFor({ totm, units = "ft" }) {
         const renderTemplate = vi.fn(async () => "<form></form>");
         vi.stubGlobal("foundry", {
             applications: {
@@ -95,8 +125,9 @@ describe("missile attack range defaults", () => {
             },
         });
         vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
         vi.stubGlobal("canvas", {
-            scene: { grid: {}, getFlag: () => totm },
+            scene: { grid: { units }, getFlag: () => totm },
             tokens: { get: (id) => centers.get(id) },
             grid: { measurePath: () => ({ distance: 0, spaces: 0 }), isGridless: false },
         });
@@ -114,5 +145,80 @@ describe("missile attack range defaults", () => {
         const dialog = await dialogFor({ totm: true });
         expect(dialog.distance).toBeUndefined();
         expect(dialog.defaultRange).toBe("Extreme (40)");
+    });
+
+    it("lets players choose range when scene units are not feet", async () => {
+        const dialog = await dialogFor({ totm: false, units: "hexes" });
+        expect(dialog.distance).toBeUndefined();
+        expect(dialog.defaultRange).toBe("Extreme (40)");
+        expect(ui.notifications.warn).toHaveBeenCalledWith(
+            expect.stringContaining("units are not recognized"),
+        );
+    });
+
+    it("asks for melee reach when scene units cannot be measured", async () => {
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", { applications: { api: { DialogV2: { confirm } } } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "hexes" }, getFlag: () => false },
+        });
+        expect(await meleeAttack(attack, defend)).toBeNull();
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({
+                content: expect.stringContaining("within five feet"),
+            }),
+        );
+    });
+
+    it("rejects a measured ten-foot distance in a metric scene", async () => {
+        const warn = vi.fn();
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "m" }, getFlag: () => false },
+            tokens: { get: (id) => centers.get(id) },
+            grid: { measurePath: () => ({ distance: 3.048 }) },
+        });
+        expect(await meleeAttack(attack, defend)).toBeNull();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
+    });
+
+    it("does not allow a ten-foot grid space as five-foot melee reach", async () => {
+        const warn = vi.fn();
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "ft" }, getFlag: () => false },
+            tokens: { get: (id) => centers.get(id) },
+            grid: { measurePath: () => ({ distance: 10, spaces: 1 }), distance: 10 },
+        });
+        expect(await meleeAttack(attack, defend)).toBeNull();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("10 feet"));
+    });
+});
+
+describe("missile attack chat card", () => {
+    const handlebars = Handlebars.create();
+    handlebars.registerHelper("or", (a, b) => a || b);
+    handlebars.registerHelper("gt", (a, b) => a > b);
+    const template = handlebars.compile(
+        readFileSync(new URL("../templates/chat/attack-card.html", import.meta.url), "utf8"),
+    );
+    const data = {
+        rangeText: "Long",
+        rangeModSign: "-",
+        rangeModifierAbs: 40,
+        origAML: 80,
+        effAML: 40,
+    };
+
+    it("shows the selected band and penalty without a measured distance", () => {
+        const html = template(data);
+        expect(html).toContain("Long/-40");
+        expect(html).toMatch(/80\s+-\s+40\s+=/);
+    });
+
+    it("shows a measured zero distance and its range", () => {
+        const html = template({ ...data, hasRangeDistance: true, rangeDist: 0 });
+        expect(html).toMatch(/0\s*\(Long\/-40\)/);
+        expect(html).toMatch(/80\s+-\s+40\s+=/);
     });
 });
