@@ -141,7 +141,7 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
         rangeExceedsExtreme: dialogResult.rangeExceedsExtreme,
         rangeModSign: dialogResult.rangeMod < 0 ? "-" : "+",
         rangeModifierAbs: Math.abs(dialogResult.rangeMod),
-        rangeDist: range,
+        rangeDist: range == null ? range : Math.round(range),
         hasRangeDistance: measurement.status === "measured",
         aim: dialogResult.aim,
         aspect: dialogResult.aspect,
@@ -225,18 +225,17 @@ export async function meleeAttack(attackToken, defendToken, weaponItem = null) {
     }
 
     const measurement = measureMeleeReach(attackToken, defendToken);
-    if (measurement.within === null) {
+    if (measurement.within !== true) {
+        const message =
+            measurement.within === null ?
+                "The token distance is unavailable."
+            :   "The target appears to be outside melee range.";
         const confirmed = await foundry.applications.api.DialogV2.confirm({
             window: { title: "Melee range" },
-            content: `<p>The token distance is unavailable. Is the target within ${measurement.gridded ? "one grid space" : "five feet"}?</p>`,
+            content: `<p>${message} Is the target within ${measurement.gridded ? "one grid space" : "five feet"}?</p>`,
             rejectClose: false,
         });
         if (!confirmed) return null;
-    } else if (!measurement.within) {
-        const msg = `Target ${defendToken.name} is outside of melee range for attacker ${attackToken.name}.`;
-        console.warn(msg);
-        ui.notifications.warn(msg);
-        return null;
     }
 
     const speaker = ChatMessage.getSpeaker({ token: attackToken.document });
@@ -456,7 +455,8 @@ async function attackDialog(options) {
 
         // Set range based on distance
         if (options.distance != null) {
-            dialogOptions.distance = options.distance;
+            dialogOptions.distance = Math.round(options.distance);
+            dialogOptions.hasDistance = true;
             const { band, exceedsExtreme } = missileRangeBand(options.distance, weaponData.range);
             dialogOptions.defaultRange = {
                 short: shortDesc,
@@ -1493,17 +1493,53 @@ function measureMeleeReach(sourceToken, targetToken) {
     const gridded = typeof canvas !== "undefined" && canvas?.grid?.isGridless === false;
     if (typeof canvas !== "undefined" && canvas?.scene?.getFlag("hm3", "isTotm"))
         return { gridded, within: true };
+    const source = canvas?.tokens?.get?.(sourceToken.id);
+    const target = canvas?.tokens?.get?.(targetToken.id);
     if (gridded) {
-        const source = canvas.tokens?.get?.(sourceToken.id);
-        const target = canvas.tokens?.get?.(targetToken.id);
-        const spaces =
-            source?.center && target?.center ?
-                canvas.grid.measurePath?.([source.center, target.center])?.spaces
-            :   undefined;
-        return { gridded, within: Number.isFinite(spaces) && spaces >= 0 ? spaces <= 1 : null };
+        const sourceOffsets = source?.document?.getOccupiedGridSpaceOffsets?.(
+            source.document._source,
+        );
+        const targetOffsets = target?.document?.getOccupiedGridSpaceOffsets?.(
+            target.document._source,
+        );
+        if (
+            !sourceOffsets?.length ||
+            !targetOffsets?.length ||
+            !canvas.grid.getCenterPoint ||
+            !canvas.grid.measurePath
+        )
+            return { gridded, within: null };
+        let minimum = Infinity;
+        for (const sourceOffset of sourceOffsets) {
+            for (const targetOffset of targetOffsets) {
+                const spaces = canvas.grid.measurePath([
+                    canvas.grid.getCenterPoint(sourceOffset),
+                    canvas.grid.getCenterPoint(targetOffset),
+                ])?.spaces;
+                if (Number.isFinite(spaces) && spaces >= 0) minimum = Math.min(minimum, spaces);
+            }
+        }
+        return { gridded, within: Number.isFinite(minimum) ? minimum <= 1 : null };
     }
     const distance = measureTargetDistance(sourceToken, targetToken).distance;
-    return { gridded, within: distance === null ? null : distance <= 5 + 1e-9 };
+    const size = canvas?.grid?.size;
+    const sceneDistance = canvas?.scene?.grid?.distance;
+    const sourceWidth = source?.document?.width;
+    const targetWidth = target?.document?.width;
+    if (
+        distance === null ||
+        !Number.isFinite(size) ||
+        size <= 0 ||
+        !Number.isFinite(sceneDistance) ||
+        sceneDistance <= 0 ||
+        !Number.isFinite(sourceWidth) ||
+        !Number.isFinite(targetWidth)
+    )
+        return { gridded, within: null };
+    const pixels = Math.hypot(source.center.x - target.center.x, source.center.y - target.center.y);
+    const halfWidthsFeet =
+        pixels > 0 ? ((((sourceWidth + targetWidth) * size) / 2) * distance) / pixels : 0;
+    return { gridded, within: Math.max(0, distance - halfWidthsFeet) <= 5 + 1e-9 };
 }
 
 /** Calculate the distance in feet, or return null when it cannot be measured. */

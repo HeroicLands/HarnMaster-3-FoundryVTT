@@ -1,9 +1,6 @@
 import { HarnMasterBaseActorSheet } from "./base-actor-sheet.js";
 
-/**
- * Extend the base HarnMasterBaseActorSheet with some very simple modifications
- * @extends {HarnMasterBaseActorSheet}
- */
+/** Set movement to automatic or to base Agility multiplied by five. */
 export async function changeMovementMode(event, actor) {
     const select = event.target;
     if (!select.matches("select.move-mode")) return;
@@ -21,6 +18,7 @@ export async function changeMovementMode(event, actor) {
     }
 }
 
+/** Character sheet extending the base actor sheet. */
 export class HarnMasterCharacterSheet extends HarnMasterBaseActorSheet {
     /**
      * ApplicationV2 merges DEFAULT_OPTIONS up the prototype chain, so this only

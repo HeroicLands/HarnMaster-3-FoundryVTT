@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../module/dice-hm3.js", () => ({ DiceHM3: {} }));

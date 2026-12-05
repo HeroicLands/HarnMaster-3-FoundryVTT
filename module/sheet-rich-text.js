@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 const FIELDS = new Set(["system.description", "system.biography"]);
 const baselines = new WeakMap();
 const watched = new WeakSet();
@@ -332,6 +333,9 @@ export async function waitForRichTextBeforeClose(sheet) {
         for (const editor of open) stopDetachedChange(editor);
     } catch (error) {
         thaw(sheet);
+        if (error.message !== "The sheet remains open with your drafts.") {
+            ui.notifications.warn(error.message);
+        }
         throw error;
     }
 }

@@ -200,15 +200,21 @@ describe("missile attack range defaults", () => {
     });
 
     it("rejects a measured ten-foot distance in a metric scene", async () => {
-        const warn = vi.fn();
-        vi.stubGlobal("ui", { notifications: { warn } });
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", { applications: { api: { DialogV2: { confirm } } } });
+        const tokens = new Map([
+            ["source", { center: { x: 0, y: 0 }, document: { width: 1 } }],
+            ["target", { center: { x: 200, y: 0 }, document: { width: 1 } }],
+        ]);
         vi.stubGlobal("canvas", {
-            scene: { grid: { units: "m" }, getFlag: () => false },
-            tokens: { get: (id) => centers.get(id) },
-            grid: { measurePath: () => ({ distance: 3.048 }) },
+            scene: { grid: { units: "m", distance: 1.524 }, getFlag: () => false },
+            tokens: { get: (id) => tokens.get(id) },
+            grid: { size: 100, isGridless: true, measurePath: () => ({ distance: 4.572 }) },
         });
         expect(await meleeAttack(attack, defend)).toBeNull();
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining("outside melee range") }),
+        );
     });
 
     it("allows melee at one grid space even when that space is ten feet", async () => {
@@ -223,24 +229,109 @@ describe("missile attack range defaults", () => {
         vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
         vi.stubGlobal("canvas", {
             scene: { grid: { units: "ft" }, getFlag: () => false },
-            tokens: { get: (id) => centers.get(id) },
-            grid: { measurePath: () => ({ distance: 10, spaces: 1 }), isGridless: false },
+            tokens: {
+                get: () => ({ document: { getOccupiedGridSpaceOffsets: () => [{ i: 0, j: 0 }] } }),
+            },
+            grid: {
+                getCenterPoint: (offset) => offset,
+                measurePath: () => ({ distance: 10, spaces: 1 }),
+                isGridless: false,
+            },
         });
         await meleeAttack(attack, defend, bow);
         expect(renderTemplate).toHaveBeenCalled();
         expect(ui.notifications.warn).not.toHaveBeenCalled();
     });
 
-    it("rejects melee beyond one grid space", async () => {
-        const warn = vi.fn();
-        vi.stubGlobal("ui", { notifications: { warn } });
+    it("measures the nearest occupied cells of a large token", async () => {
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate },
+                api: { DialogV2: { confirm, prompt: vi.fn(async () => null) } },
+            },
+        });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
+        const tokens = new Map([
+            [
+                "source",
+                {
+                    document: {
+                        _source: {},
+                        getOccupiedGridSpaceOffsets: () => [
+                            { i: 0, j: 0 },
+                            { i: 0, j: 1 },
+                        ],
+                    },
+                },
+            ],
+            [
+                "target",
+                { document: { _source: {}, getOccupiedGridSpaceOffsets: () => [{ i: 0, j: 2 }] } },
+            ],
+        ]);
         vi.stubGlobal("canvas", {
             scene: { grid: { units: "ft" }, getFlag: () => false },
-            tokens: { get: (id) => centers.get(id) },
-            grid: { measurePath: () => ({ distance: 20, spaces: 2 }), isGridless: false },
+            tokens: { get: (id) => tokens.get(id) },
+            grid: {
+                isGridless: false,
+                getCenterPoint: (offset) => offset,
+                measurePath: ([a, b]) => ({ spaces: Math.abs(a.j - b.j) }),
+            },
+        });
+        await meleeAttack(attack, defend, bow);
+        expect(confirm).not.toHaveBeenCalled();
+        expect(renderTemplate).toHaveBeenCalled();
+    });
+
+    it.each([
+        { label: "diagonal contact", x: 100, y: 100, width: 1, distance: Math.sqrt(50) },
+        { label: "large token contact", x: 150, y: 0, width: 2, distance: 7.5 },
+    ])("allows gridless $label", async ({ x, y, width, distance }) => {
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", {
+            applications: {
+                handlebars: { renderTemplate },
+                api: { DialogV2: { confirm, prompt: vi.fn(async () => null) } },
+            },
+        });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
+        const tokens = new Map([
+            ["source", { center: { x: 0, y: 0 }, document: { width } }],
+            ["target", { center: { x, y }, document: { width: 1 } }],
+        ]);
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "ft", distance: 5 }, getFlag: () => false },
+            tokens: { get: (id) => tokens.get(id) },
+            grid: { isGridless: true, size: 100, measurePath: () => ({ distance }) },
+        });
+        await meleeAttack(attack, defend, bow);
+        expect(confirm).not.toHaveBeenCalled();
+        expect(renderTemplate).toHaveBeenCalled();
+    });
+
+    it("rejects melee beyond one grid space", async () => {
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", { applications: { api: { DialogV2: { confirm } } } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "ft" }, getFlag: () => false },
+            tokens: {
+                get: () => ({ document: { getOccupiedGridSpaceOffsets: () => [{ i: 0, j: 0 }] } }),
+            },
+            grid: {
+                getCenterPoint: (offset) => offset,
+                measurePath: () => ({ distance: 20, spaces: 2 }),
+                isGridless: false,
+            },
         });
         expect(await meleeAttack(attack, defend)).toBeNull();
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({ content: expect.stringContaining("outside melee range") }),
+        );
     });
 });
 

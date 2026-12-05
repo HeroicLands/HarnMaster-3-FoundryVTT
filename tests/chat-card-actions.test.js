@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../module/macros.js", () => ({ injuryRoll: vi.fn(), dodgeResume: vi.fn() }));
