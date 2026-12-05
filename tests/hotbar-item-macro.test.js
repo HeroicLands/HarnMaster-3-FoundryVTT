@@ -70,7 +70,11 @@ describe("item drops on the hotbar", () => {
         const existing = {
             name: "Aldric's Sword",
             command: 'await game.hm3.macros.skillRoll("Actor.actor1.Item.sword1");',
+            type: "script",
+            canExecute: true,
         };
+        macros.set("private", { ...existing, canExecute: false });
+        macros.set("chat", { ...existing, type: "chat" });
         macros.set("existing", existing);
 
         expect(createHM3Macro({ type: "Item", uuid: item.uuid }, 4)).toBe(false);
@@ -78,6 +82,24 @@ describe("item drops on the hotbar", () => {
             expect(game.user.assignHotbarMacro).toHaveBeenCalledWith(existing, 4),
         );
         expect(Macro.create).not.toHaveBeenCalled();
+    });
+
+    it("creates a macro when the only match belongs to an inaccessible user", async () => {
+        item = { ...item, type: "skill", name: "Sword" };
+        macros.set("private", {
+            name: "Aldric's Sword",
+            command: 'await game.hm3.macros.skillRoll("Actor.actor1.Item.sword1");',
+            type: "script",
+            canExecute: false,
+        });
+
+        expect(createHM3Macro({ type: "Item", uuid: item.uuid }, 4)).toBe(false);
+        await vi.waitFor(() => expect(game.user.assignHotbarMacro).toHaveBeenCalled());
+        expect(Macro.create).toHaveBeenCalledOnce();
+        expect(game.user.assignHotbarMacro).toHaveBeenCalledWith(
+            expect.objectContaining({ id: "new-macro" }),
+            4,
+        );
     });
 
     it("leaves existing macros and other document drops to Foundry", () => {
