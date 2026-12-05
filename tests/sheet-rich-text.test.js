@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
-import { saveOpenRichText } from "../module/sheet-rich-text.js";
+import { currentFormData, saveOpenRichText, watchRichText } from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
 vi.mock("../module/utility.js", () => ({}));
@@ -180,88 +180,107 @@ describe("esoteric edit controls", () => {
         });
     });
 
-    it("saves only the open dirty field before rerender without overwriting another user's change", async () => {
+    function editorFixture() {
+        const listeners = new Map();
         const editor = {
             open: true,
             name: "system.description",
-            value: "draft",
+            value: "old",
             disabled: false,
+            inert: false,
             isDirty: () => true,
-            addEventListener: vi.fn(),
+            source: null,
+            querySelector: () => editor.source,
+            addEventListener: vi.fn((name, callback) => listeners.set(name, callback)),
         };
         const document = {
-            name: "GM's new name",
+            name: "Original name",
             system: { description: "old" },
             update: vi.fn(async (changes) => {
                 document.system.description = changes["system.description"];
             }),
         };
         const sheet = { element: { querySelectorAll: () => [editor] }, document };
-        expect(await saveOpenRichText(sheet)).toBe(true);
+        watchRichText(sheet);
+        listeners.get("open")();
+        return { sheet, document, editor, listeners };
+    }
+
+    it("saves only the edited field and rebuilds context after another user's unrelated change", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "draft";
+        document.name = "GM's new name";
+        const context = { name: "stale", description: "old" };
+        sheet._prepareContext = vi.fn(async () => ({
+            name: document.name,
+            description: document.system.description,
+        }));
+        await sheetClass.prototype._preRender.call(sheet, context, {});
         expect(document.update).toHaveBeenCalledWith({ "system.description": "draft" });
-        expect(document.name).toBe("GM's new name");
+        expect(context).toEqual({ name: "GM's new name", description: "draft" });
         expect(editor.disabled).toBe(true);
+        expect(editor.inert).toBe(true);
         const stopPropagation = vi.fn();
-        editor.addEventListener.mock.calls[0][1]({ stopPropagation });
+        listeners.get("change")({ stopPropagation });
         expect(stopPropagation).toHaveBeenCalledOnce();
     });
 
-    it("ignores a closed editor even when its dirty plugin remains set", async () => {
-        const update = vi.fn();
-        const editor = { open: false, isDirty: () => true };
+    it("ignores closed editors and selection-only transactions", async () => {
+        const { sheet, document, editor } = editorFixture();
+        expect(await saveOpenRichText(sheet)).toBe(false);
+        editor.open = false;
+        editor.value = "draft";
+        expect(await saveOpenRichText(sheet)).toBe(false);
+        expect(document.update).not.toHaveBeenCalled();
+    });
+
+    it("protects a draft when the same field changed remotely", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        globalThis.ui = { notifications: { warn: vi.fn() } };
+        editor.value = "my draft";
+        document.system.description = "GM's revised text";
+        await expect(saveOpenRichText(sheet)).rejects.toThrow(/changed elsewhere/);
+        expect(document.update).not.toHaveBeenCalled();
+        expect(editor.value).toBe("my draft");
+        const event = { preventDefault: vi.fn() };
+        listeners.get("save")(event);
+        expect(event.preventDefault).toHaveBeenCalledOnce();
+        expect(ui.notifications.warn).toHaveBeenCalled();
+    });
+
+    it("refuses refresh in HTML source mode and limits other change submissions to their field", async () => {
+        const { sheet, document, editor } = editorFixture();
+        globalThis.ui = { notifications: { warn: vi.fn() } };
+        editor.source = { value: "source-only edit" };
+        editor.value = editor.source.value;
+        editor.isDirty = () => false;
+        await expect(saveOpenRichText(sheet)).rejects.toThrow(/source editor is open/);
+        expect(document.update).not.toHaveBeenCalled();
+        expect(editor.source.value).toBe("source-only edit");
+        foundry.utils = { expandObject: (object) => object };
+        const data = { object: { "system.level": 2, name: "stale" } };
         expect(
-            await saveOpenRichText({
-                element: { querySelectorAll: () => [editor] },
-                document: { update },
-            }),
-        ).toBe(false);
-        expect(update).not.toHaveBeenCalled();
+            currentFormData(
+                sheet,
+                { type: "change", target: { name: "system.level" } },
+                data,
+                () => data.object,
+            ),
+        ).toEqual({ "system.level": 2 });
+        expect(() => currentFormData(sheet, { type: "submit" }, data, () => data.object)).toThrow(
+            /Save the open text editor/,
+        );
     });
 
-    it("prepares a fresh render context after saving only the changed prose", async () => {
-        const editor = {
-            open: true,
-            name: "system.description",
-            value: "draft",
-            disabled: false,
-            isDirty: () => true,
-            addEventListener: vi.fn(),
-        };
-        const document = {
-            name: "GM's new name",
-            system: { description: "old" },
-            update: vi.fn(async (changes) => {
-                document.system.description = changes["system.description"];
-            }),
-        };
-        const context = { name: "stale", description: "old" };
-        const sheet = {
-            document,
-            element: { querySelectorAll: () => [editor] },
-            _prepareContext: vi.fn(async () => ({
-                name: document.name,
-                description: document.system.description,
-            })),
-        };
-        await sheetClass.prototype._preRender.call(sheet, context, {});
-        expect(context).toEqual({ name: "GM's new name", description: "draft" });
-    });
-
-    it("keeps the live draft editable if its targeted save fails or is cancelled", async () => {
-        const editor = {
-            open: true,
-            name: "system.description",
-            value: "draft",
-            disabled: false,
-            isDirty: () => true,
-            addEventListener: vi.fn(),
-        };
-        const document = { system: { description: "old" }, update: vi.fn(async () => {}) };
-        await expect(
-            saveOpenRichText({ element: { querySelectorAll: () => [editor] }, document }),
-        ).rejects.toThrow(/Unable to save/);
+    it("keeps the live draft editable if the targeted update is rejected or cancelled", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "draft";
+        document.update = vi.fn(async () => {});
+        await expect(saveOpenRichText(sheet)).rejects.toThrow(/Unable to save/);
         expect(editor.disabled).toBe(false);
-        expect(editor.addEventListener).not.toHaveBeenCalled();
+        expect(editor.inert).toBe(false);
+        expect(listeners.has("change")).toBe(false);
+        expect(editor.value).toBe("draft");
     });
 
     for (const type of ["spell", "invocation", "psionic"]) {
@@ -321,8 +340,13 @@ describe("esoteric edit controls", () => {
         foundry.applications.ux = { TextEditor: { implementation: { enrichHTML } } };
         foundry.utils = { deepClone: (value) => value };
         globalThis.CONFIG = { HM3: {} };
-        globalThis.game = { documentTypes: { Macro: [] } };
-        const page = { isOwner: false, name: "Rules", text: { content: "Private page" } };
+        globalThis.game = { user: { id: "user-1" }, documentTypes: { Macro: [] } };
+        const page = {
+            isOwner: false,
+            name: "Rules",
+            text: { content: "Private page" },
+            testUserPermission: vi.fn(() => true),
+        };
         globalThis.fromUuid = vi.fn(async () => page);
         const item = {
             type: "psionic",
@@ -340,11 +364,50 @@ describe("esoteric edit controls", () => {
         sheet.document = item;
         sheet.actor = { items: [], itemTypes: { skill: [] } };
         const context = await sheet._prepareContext({});
+        expect(page.testUserPermission).toHaveBeenCalledWith(game.user, "OBSERVER");
         expect(context.descriptionPage.html).toBe("enriched:Private page");
         expect(enrichHTML).toHaveBeenCalledWith(page.text.content, {
             relativeTo: item,
             secrets: false,
             rollData: { level: 7 },
         });
+    });
+
+    it("does not read a linked page the user cannot observe", async () => {
+        const enrichHTML = vi.fn(async (text) => `enriched:${text}`);
+        foundry.applications.ux = { TextEditor: { implementation: { enrichHTML } } };
+        foundry.utils = { deepClone: (value) => value };
+        globalThis.CONFIG = { HM3: {} };
+        globalThis.game = { user: { id: "user-1" }, documentTypes: { Macro: [] } };
+        const page = {
+            isOwner: false,
+            testUserPermission: vi.fn(() => false),
+            get text() {
+                throw new Error("private page text read");
+            },
+        };
+        globalThis.fromUuid = vi.fn(async () => page);
+        const item = {
+            type: "psionic",
+            uuid: "Actor.a.Item.b",
+            isOwner: true,
+            system: {
+                description:
+                    "@UUID[Compendium.hm3.journals.JournalEntry.abc123.JournalEntryPage.def456]",
+            },
+            effects: [],
+            getRollData: () => ({ level: 7 }),
+        };
+        const { HarnMasterItemSheet } = await import("../module/item/item-sheet.js");
+        const sheet = new HarnMasterItemSheet();
+        sheet.document = item;
+        sheet.actor = { items: [], itemTypes: { skill: [] } };
+        const context = await sheet._prepareContext({});
+        expect(page.testUserPermission).toHaveBeenCalledWith(game.user, "OBSERVER");
+        expect(context.descriptionPage.unavailable).toBe(true);
+        expect(enrichHTML).toHaveBeenCalledWith(
+            item.system.description,
+            expect.objectContaining({ relativeTo: item }),
+        );
     });
 });

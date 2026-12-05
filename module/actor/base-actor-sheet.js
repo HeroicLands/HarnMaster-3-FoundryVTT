@@ -4,7 +4,7 @@ import { HarnMasterActor } from "./actor.js";
 import * as utility from "../utility.js";
 import * as macros from "../macros.js";
 import { onManageActiveEffect } from "../effect.js";
-import { saveOpenRichText } from "../sheet-rich-text.js";
+import { currentFormData, saveOpenRichText, watchRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -98,6 +98,13 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
         await super._preRender(context, options);
         if (await saveOpenRichText(this))
             Object.assign(context, await this._prepareContext(options));
+    }
+
+    /** @override */
+    _processFormData(event, form, formData) {
+        return currentFormData(this, event, formData, () =>
+            super._processFormData(event, form, formData),
+        );
     }
 
     /** @override */
@@ -598,6 +605,7 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;
+        watchRichText(this);
 
         // Hold one bound reference per instance. _onRender runs on every render
         // and `this.element` persists, so a fresh `.bind()` each time would

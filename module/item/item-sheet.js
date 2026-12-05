@@ -1,7 +1,7 @@
 import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
-import { saveOpenRichText } from "../sheet-rich-text.js";
+import { currentFormData, saveOpenRichText, watchRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -60,6 +60,13 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         await super._preRender(context, options);
         if (await saveOpenRichText(this))
             Object.assign(context, await this._prepareContext(options));
+    }
+
+    /** @override */
+    _processFormData(event, form, formData) {
+        return currentFormData(this, event, formData, () =>
+            super._processFormData(event, form, formData),
+        );
     }
 
     /* -------------------------------------------- */
@@ -198,7 +205,7 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
             page = null;
         }
 
-        if (page?.text?.content) {
+        if (page?.testUserPermission(game.user, "OBSERVER") && page.text?.content) {
             return {
                 html: await TextEditor.implementation.enrichHTML(page.text.content, {
                     ...options,
@@ -230,6 +237,7 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;
+        watchRichText(this);
 
         // Held per instance: _onRender runs on every render and `this.element`
         // persists, so a fresh `.bind()` would stack handlers rather than replace.
