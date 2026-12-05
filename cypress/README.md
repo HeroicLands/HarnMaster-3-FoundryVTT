@@ -10,16 +10,20 @@ see `fix(v14): repair two regressions the end-to-end suite found`.
 ## Running it
 
 ```bash
-npm run build:noci                  # build the system
-npx package-build deploy test       # install it into the e2e data root
-npm run e2e:seed                    # (re)create the hm3-e2e world
-# start the shared Foundry container — see "One instance, many worlds" below
-npx cypress run --browser chromium  # or: npx cypress open --browser chromium
+npm run build:noci  # build the system
+npm run e2e:full    # or: npm run e2e:open
 ```
 
-The suite runs on Chromium. `npm run e2e:full` and `npm run e2e:fast` pass
-`--browser chromium` themselves; a bare `npx cypress run` uses Electron, whose
-headless mode times out taking a screenshot.
+The full and interactive commands deploy the system, seed the HM3 world and
+start the shared Foundry container on that world. After that setup, use
+`npm run e2e:fast` for iteration while the shared container remains configured
+for the HM3 world. See "One instance, many worlds" below.
+
+The package-build harness selects its pinned Chrome for Testing build on macOS
+ARM64 and Linux x64. On other platforms, pass an installed browser explicitly,
+for example `npm run e2e:fast -- --browser chromium`. An explicit browser
+also overrides the harness selection on supported platforms. Running Cypress
+directly bypasses the harness and requires the selected browser to be installed.
 
 ## One instance, many worlds
 
