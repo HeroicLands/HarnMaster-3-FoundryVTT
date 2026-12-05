@@ -67,7 +67,9 @@ async function handleItemMacro(data, slot) {
 }
 
 async function applyMacro(name, command, slot, img, flags) {
-    let macro = [game.macros.values()].find((m) => m.name === name && m.command === command);
+    let macro = Array.from(game.macros.values()).find(
+        (m) => m.name === name && m.command === command,
+    );
     if (!macro) {
         macro = await Macro.create({
             name: name,
