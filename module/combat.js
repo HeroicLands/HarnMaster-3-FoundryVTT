@@ -68,12 +68,17 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
 
     const speaker = ChatMessage.getSpeaker({ token: attackToken.document });
     const range = rangeToTarget(attackToken, defendToken);
+    if (range === null) {
+        ui.notifications.warn(
+            "Set the scene grid units to feet to measure missile range automatically. Choose the range for this attack.",
+        );
+    }
 
     const options = {
         distance:
             typeof canvas !== "undefined" && canvas?.scene?.getFlag("hm3", "isTotm") ?
                 undefined
-            :   range,
+            :   (range ?? undefined),
         type: "Attack",
         attackerName: attackToken.name,
         defenderName: defendToken.name,
@@ -213,9 +218,13 @@ export async function meleeAttack(attackToken, defendToken, weaponItem = null) {
         return null;
     }
 
-    const targetRange = rangeToTarget(attackToken, defendToken, true);
-    if (targetRange > 1) {
-        const msg = `Target ${defendToken.name} is outside of melee range for attacker ${attackToken.name}; range=${targetRange}.`;
+    const targetRange = rangeToTarget(attackToken, defendToken);
+    if (targetRange === null) {
+        ui.notifications.warn("Set the scene grid units to feet to measure melee range.");
+        return null;
+    }
+    if (targetRange > 5) {
+        const msg = `Target ${defendToken.name} is outside of melee range for attacker ${attackToken.name}; range=${targetRange} feet.`;
         console.warn(msg);
         ui.notifications.warn(msg);
         return null;
@@ -1472,28 +1481,30 @@ export async function getItem(itemName, type, actor) {
 }
 
 /**
- * Calculates the distance from sourceToken to targetToken in "scene" units (e.g., feet).
+ * Calculate distance in feet. Returns null when the scene uses other units.
  *
  * @param {Token} sourceToken
  * @param {Token} targetToken
- * @param {Boolean} gridUnits If true, return in grid units, not "scene" units
+ * @returns {number|null}
  */
-export function rangeToTarget(sourceToken, targetToken, gridUnits = false) {
+export function rangeToTarget(sourceToken, targetToken) {
     if (!sourceToken || !targetToken || typeof canvas === "undefined" || !canvas?.scene?.grid)
         return 9999;
 
     // If the current scene is marked "Theatre of the Mind", then range is always 0
     if (canvas.scene.getFlag("hm3", "isTotm")) return 0;
 
+    const units = String(canvas.scene.grid.units ?? "")
+        .trim()
+        .toLowerCase();
+    if (!["ft", "ft.", "foot", "feet", "'", "′"].includes(units)) return null;
+
     const sToken = canvas.tokens.get(sourceToken.id);
     const tToken = canvas.tokens.get(targetToken.id);
 
     if (!sToken || !tToken || !canvas.grid) return 9999;
 
-    const measurement = canvas.grid.measurePath([sToken.center, tToken.center]);
-    if (!gridUnits) return measurement.distance;
-    if (canvas.grid.isGridless) return Math.round(measurement.distance / canvas.grid.distance);
-    return measurement.spaces;
+    return canvas.grid.measurePath([sToken.center, tToken.center]).distance;
 }
 
 /**

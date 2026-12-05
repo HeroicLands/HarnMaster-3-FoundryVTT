@@ -115,6 +115,10 @@ A roll becomes blind only when it was made as a Public Roll; Self, GM and Blind 
 
 There are a few things to keep in mind as you are filling out your characters.
 
+### Movement and range
+
+Enter movement and missile weapon ranges in feet. Each point of physical penalty reduces effective movement by five feet, to a minimum of zero. Set the scene grid units to `ft` or `feet` for automatic combat measurement. Missile attacks on scenes using other units offer a choice of range; melee measurement requires a foot-based scene or Theatre of the Mind. Melee reach is five feet, regardless of the grid scale.
+
 ### Description and Biography
 
 The Description represents readily-apparent information about your character; this information is available to anyone who observes or interacts with your character. Any information you would share with others (even if untrue) can be placed in this area, and anyone with even limited access to your character sheet can observe it.
