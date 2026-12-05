@@ -4,6 +4,26 @@ import { HarnMasterBaseActorSheet } from "./base-actor-sheet.js";
  * Extend the base HarnMasterBaseActorSheet with some very simple modifications
  * @extends {HarnMasterBaseActorSheet}
  */
+export async function changeMovementMode(event, actor) {
+    const select = event.target;
+    if (!select.matches("select.move-mode")) return;
+    event.stopImmediatePropagation();
+    const automatic = select.value === "automatic";
+    const original = automatic ? "manual" : "automatic";
+    select.disabled = true;
+    try {
+        await actor.update({
+            "system.move.base":
+                automatic ? null : Number(actor.system.abilities.agility.base ?? 0) * 5,
+        });
+    } catch (error) {
+        select.value = original;
+        throw error;
+    } finally {
+        select.disabled = false;
+    }
+}
+
 export class HarnMasterCharacterSheet extends HarnMasterBaseActorSheet {
     /**
      * ApplicationV2 merges DEFAULT_OPTIONS up the prototype chain, so this only
@@ -23,5 +43,25 @@ export class HarnMasterCharacterSheet extends HarnMasterBaseActorSheet {
     static TEMPLATES = {
         full: "systems/hm3/templates/actor/character-sheet.html",
         limited: "systems/hm3/templates/actor/character-limited.html",
+    };
+
+    async _prepareContext(options) {
+        const context = await super._prepareContext(options);
+        context.moveAutomatic = this.actor.system.move.base == null;
+        context.automaticMove = Number(this.actor.system.abilities.agility.base ?? 0) * 5;
+        return context;
+    }
+
+    async _onRender(context, options) {
+        await super._onRender(context, options);
+        if (!this.isEditable) return;
+        this.element.removeEventListener("change", this.#onMovementMode, true);
+        this.element.addEventListener("change", this.#onMovementMode, true);
+    }
+
+    #onMovementMode = (event) => {
+        void changeMovementMode(event, this.actor).catch((error) => {
+            ui.notifications.error(error.message);
+        });
     };
 }

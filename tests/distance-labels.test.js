@@ -15,7 +15,7 @@ describe("distance labels", () => {
                 adata: { move: { effective: 25, base: 30 } },
             });
             expect(rendered).toContain("Move (ft)");
-            expect(rendered).toContain('class="move-eff">25</span>');
+            expect(rendered).toMatch(/class="move-eff"[^>]*>\s*25\s*<\/span>/);
             expect(rendered).toMatch(/name="system\.move\.base"\s+value="30"/);
         });
     }
