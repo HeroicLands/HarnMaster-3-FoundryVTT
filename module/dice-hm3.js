@@ -625,7 +625,9 @@ export class DiceHM3 {
      * @param {*} items
      */
     static _calcLocation(location, aim, items) {
-        return selectArmorLocation(location, aim, items, () => MersenneTwister.random());
+        return selectArmorLocation(location, aim, items, () =>
+            foundry.dice.MersenneTwister.random(),
+        );
     }
 
     /*--------------------------------------------------------------------------------*/
