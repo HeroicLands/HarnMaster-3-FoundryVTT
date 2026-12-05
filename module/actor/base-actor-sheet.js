@@ -4,7 +4,7 @@ import { HarnMasterActor } from "./actor.js";
 import * as utility from "../utility.js";
 import * as macros from "../macros.js";
 import { onManageActiveEffect } from "../effect.js";
-import { canRefreshRichText } from "../sheet-rich-text.js";
+import { saveOpenRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -94,9 +94,10 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
     #dragDrop = null;
 
     /** @override */
-    _canRender(options) {
-        if (super._canRender(options) === false) return false;
-        return canRefreshRichText(this.element);
+    async _preRender(context, options) {
+        await super._preRender(context, options);
+        if (await saveOpenRichText(this))
+            Object.assign(context, await this._prepareContext(options));
     }
 
     /** @override */

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import Handlebars from "handlebars";
-import { canRefreshRichText } from "../module/sheet-rich-text.js";
+import { saveOpenRichText } from "../module/sheet-rich-text.js";
 
 vi.mock("../module/actor/actor.js", () => ({ HarnMasterActor: class {} }));
 vi.mock("../module/utility.js", () => ({}));
@@ -92,6 +92,7 @@ describe("esoteric edit controls", () => {
                 sheets: {
                     ActorSheetV2: class {
                         _canRender() {}
+                        async _preRender() {}
                         async _prepareContext() {
                             return {};
                         }
@@ -101,6 +102,7 @@ describe("esoteric edit controls", () => {
                             return this.document;
                         }
                         _canRender() {}
+                        async _preRender() {}
                         async _prepareContext() {
                             return { editable: true, document: this.document };
                         }
@@ -178,18 +180,88 @@ describe("esoteric edit controls", () => {
         });
     });
 
-    it("defers rerender while the editor contains unsaved text", () => {
-        const warn = vi.fn();
-        globalThis.ui = { notifications: { warn } };
-        const editor = { isDirty: vi.fn(() => true) };
-        const element = { querySelectorAll: () => [editor] };
-        expect(canRefreshRichText(element)).toBe(false);
-        expect(warn).toHaveBeenCalledWith("Save the open text editor to refresh this sheet.");
-        expect(sheetClass.prototype._canRender.call({ element }, {})).toBe(false);
-        editor.isDirty.mockReturnValue(false);
-        expect(canRefreshRichText(element)).toBe(true);
-        expect(sheetClass.prototype._canRender.call({ element }, {})).toBe(true);
-        expect(canRefreshRichText(null)).toBe(true);
+    it("saves only the open dirty field before rerender without overwriting another user's change", async () => {
+        const editor = {
+            open: true,
+            name: "system.description",
+            value: "draft",
+            disabled: false,
+            isDirty: () => true,
+            addEventListener: vi.fn(),
+        };
+        const document = {
+            name: "GM's new name",
+            system: { description: "old" },
+            update: vi.fn(async (changes) => {
+                document.system.description = changes["system.description"];
+            }),
+        };
+        const sheet = { element: { querySelectorAll: () => [editor] }, document };
+        expect(await saveOpenRichText(sheet)).toBe(true);
+        expect(document.update).toHaveBeenCalledWith({ "system.description": "draft" });
+        expect(document.name).toBe("GM's new name");
+        expect(editor.disabled).toBe(true);
+        const stopPropagation = vi.fn();
+        editor.addEventListener.mock.calls[0][1]({ stopPropagation });
+        expect(stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it("ignores a closed editor even when its dirty plugin remains set", async () => {
+        const update = vi.fn();
+        const editor = { open: false, isDirty: () => true };
+        expect(
+            await saveOpenRichText({
+                element: { querySelectorAll: () => [editor] },
+                document: { update },
+            }),
+        ).toBe(false);
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it("prepares a fresh render context after saving only the changed prose", async () => {
+        const editor = {
+            open: true,
+            name: "system.description",
+            value: "draft",
+            disabled: false,
+            isDirty: () => true,
+            addEventListener: vi.fn(),
+        };
+        const document = {
+            name: "GM's new name",
+            system: { description: "old" },
+            update: vi.fn(async (changes) => {
+                document.system.description = changes["system.description"];
+            }),
+        };
+        const context = { name: "stale", description: "old" };
+        const sheet = {
+            document,
+            element: { querySelectorAll: () => [editor] },
+            _prepareContext: vi.fn(async () => ({
+                name: document.name,
+                description: document.system.description,
+            })),
+        };
+        await sheetClass.prototype._preRender.call(sheet, context, {});
+        expect(context).toEqual({ name: "GM's new name", description: "draft" });
+    });
+
+    it("keeps the live draft editable if its targeted save fails or is cancelled", async () => {
+        const editor = {
+            open: true,
+            name: "system.description",
+            value: "draft",
+            disabled: false,
+            isDirty: () => true,
+            addEventListener: vi.fn(),
+        };
+        const document = { system: { description: "old" }, update: vi.fn(async () => {}) };
+        await expect(
+            saveOpenRichText({ element: { querySelectorAll: () => [editor] }, document }),
+        ).rejects.toThrow(/Unable to save/);
+        expect(editor.disabled).toBe(false);
+        expect(editor.addEventListener).not.toHaveBeenCalled();
     });
 
     for (const type of ["spell", "invocation", "psionic"]) {
@@ -234,6 +306,7 @@ describe("esoteric edit controls", () => {
             const handlebars = Handlebars.create();
             handlebars.registerHelper("localize", (key) => key);
             handlebars.registerHelper("selectOptions", () => "");
+            handlebars.registerHelper("toChoices", (values) => values);
             handlebars.registerHelper("or", (a, b) => a || b);
             const html = handlebars.compile(source("item", `${type}-sheet.html`))(context);
             expect(html).toContain(`data-document-uuid="${item.uuid}"`);
@@ -242,4 +315,36 @@ describe("esoteric edit controls", () => {
             if (type === "invocation") expect(context.deities).toEqual(["A skill"]);
         });
     }
+
+    it("uses the linked journal page's permission when enriching its secrets", async () => {
+        const enrichHTML = vi.fn(async (text) => `enriched:${text}`);
+        foundry.applications.ux = { TextEditor: { implementation: { enrichHTML } } };
+        foundry.utils = { deepClone: (value) => value };
+        globalThis.CONFIG = { HM3: {} };
+        globalThis.game = { documentTypes: { Macro: [] } };
+        const page = { isOwner: false, name: "Rules", text: { content: "Private page" } };
+        globalThis.fromUuid = vi.fn(async () => page);
+        const item = {
+            type: "psionic",
+            uuid: "Actor.a.Item.b",
+            isOwner: true,
+            system: {
+                description:
+                    "@UUID[Compendium.hm3.journals.JournalEntry.abc123.JournalEntryPage.def456]",
+            },
+            effects: [],
+            getRollData: () => ({ level: 7 }),
+        };
+        const { HarnMasterItemSheet } = await import("../module/item/item-sheet.js");
+        const sheet = new HarnMasterItemSheet();
+        sheet.document = item;
+        sheet.actor = { items: [], itemTypes: { skill: [] } };
+        const context = await sheet._prepareContext({});
+        expect(context.descriptionPage.html).toBe("enriched:Private page");
+        expect(enrichHTML).toHaveBeenCalledWith(page.text.content, {
+            relativeTo: item,
+            secrets: false,
+            rollData: { level: 7 },
+        });
+    });
 });

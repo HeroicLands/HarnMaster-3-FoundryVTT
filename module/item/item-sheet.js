@@ -1,7 +1,7 @@
 import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
-import { canRefreshRichText } from "../sheet-rich-text.js";
+import { saveOpenRichText } from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -56,9 +56,10 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     /* -------------------------------------------- */
 
     /** @override */
-    _canRender(options) {
-        if (super._canRender(options) === false) return false;
-        return canRefreshRichText(this.element);
+    async _preRender(context, options) {
+        await super._preRender(context, options);
+        if (await saveOpenRichText(this))
+            Object.assign(context, await this._prepareContext(options));
     }
 
     /* -------------------------------------------- */
@@ -199,7 +200,10 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
 
         if (page?.text?.content) {
             return {
-                html: await TextEditor.implementation.enrichHTML(page.text.content, options),
+                html: await TextEditor.implementation.enrichHTML(page.text.content, {
+                    ...options,
+                    secrets: page.isOwner,
+                }),
                 uuid,
                 name: page.name,
                 unavailable: false,
