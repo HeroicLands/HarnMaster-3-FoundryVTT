@@ -498,6 +498,40 @@ describe("esoteric edit controls", () => {
         expect(editor.saveButton.click).toHaveBeenCalledOnce();
     });
 
+    it("retains the rendered baseline when an unchanged editor closes after a remote edit", async () => {
+        const { sheet, document, editor, editors, listeners } = editorFixture();
+        globalThis.ui = { notifications: { warn: vi.fn(), error: vi.fn() } };
+        const biography = makeEditor("system.biography", "bio");
+        editors.push(biography.editor);
+        watchRichText(sheet);
+        biography.listeners.get("open")();
+        biography.editor.source = { value: "bio" };
+        document.system.description = "remote text";
+        editor.saveButton = {
+            click: vi.fn(() => {
+                listeners.get("save")({ type: "save", preventDefault: vi.fn() });
+                editor.open = false;
+            }),
+        };
+        const saveClick = () => ({
+            target: { closest: (selector) => selector.includes("save") },
+            preventDefault: vi.fn(),
+            stopImmediatePropagation: vi.fn(),
+        });
+        listeners.get("click")(saveClick());
+        await vi.waitFor(() => expect(editor.saveButton.click).toHaveBeenCalledOnce());
+        expect(document.update).not.toHaveBeenCalled();
+        expect(editor.dataset.originalValue).toBe("old");
+        editor.open = true;
+        listeners.get("open")();
+        editor.value = "old plus edits";
+        listeners.get("click")(saveClick());
+        expect(ui.notifications.warn).toHaveBeenCalled();
+        expect(document.update).not.toHaveBeenCalled();
+        expect(document.system.description).toBe("remote text");
+        expect(editor.open).toBe(true);
+    });
+
     it("accepts the field-cleaned source value when saving and closing", async () => {
         const { sheet, document, editor, listeners } = editorFixture();
         editor.source = { value: "old" };

@@ -127,6 +127,7 @@ async function saveEditor(sheet, editor) {
             return;
         }
         const value = draftValue(editor);
+        let saved = false;
         if (isDirty(editor, baseline)) {
             freeze(sheet, allEditors(sheet));
             const saving = Promise.resolve().then(() =>
@@ -136,13 +137,14 @@ async function saveEditor(sheet, editor) {
             await saving;
             if (currentField(sheet, editor) !== cleanField(sheet, editor.name, value))
                 throw new Error("Text update was cancelled.");
+            saved = true;
         }
         const button = editor.querySelector('button[data-action="save"]');
         if (!button) throw new Error("The editor save control is unavailable.");
         stopDetachedChange(editor);
         thaw(sheet);
         button.click();
-        editor.dataset.originalValue = currentField(sheet, editor);
+        editor.dataset.originalValue = saved ? currentField(sheet, editor) : baseline.documentValue;
         pending.delete(sheet);
         void sheet.render();
     } catch (error) {
