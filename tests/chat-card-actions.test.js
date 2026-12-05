@@ -20,6 +20,7 @@ describe("chat card actions", () => {
         token = { id: "token-1", name: "Defender", actor: { items: [] } };
         globalThis.game = { actors: { get: vi.fn() } };
         globalThis.canvas = { tokens: { get: vi.fn((id) => (id === token.id ? token : null)) } };
+        globalThis.ui = { notifications: { error: vi.fn() } };
     });
 
     function root() {
@@ -28,14 +29,19 @@ describe("chat card actions", () => {
             addEventListener: (type, callback) => {
                 if (type === "click") callbacks.add(callback);
             },
-            dispatch: (event) => [...callbacks].map((callback) => callback(event)),
+            dispatch: (event) => {
+                for (const callback of callbacks) callback(event);
+            },
         };
     }
 
-    function click(data = { action: "injury", tokenId: "token-1" }) {
+    function click(data = { action: "injury", tokenId: "token-1" }, ours = true) {
         const button = { dataset: data, disabled: false };
         const event = {
-            target: { closest: () => button },
+            target: {
+                closest: (selector) =>
+                    ours && selector === ".hm3.chat-card .card-buttons button" ? button : null,
+            },
             preventDefault: vi.fn(),
         };
         return { button, event };
@@ -48,8 +54,9 @@ describe("chat card actions", () => {
         HarnMasterActor.chatListeners(message);
         HarnMasterActor.chatListeners(log);
         const { event } = click();
-        const calls = [...message.dispatch(event), ...log.dispatch(event)];
-        await Promise.all(calls);
+        message.dispatch(event);
+        log.dispatch(event);
+        await vi.waitFor(() => expect(injuryRoll).toHaveBeenCalledTimes(1));
         expect(injuryRoll).toHaveBeenCalledTimes(1);
         expect(injuryRoll).toHaveBeenCalledWith(
             token.actor,
@@ -63,18 +70,21 @@ describe("chat card actions", () => {
         const message = root();
         HarnMasterActor.chatListeners(message);
         const { button, event } = click();
-        const [action] = message.dispatch(event);
+        const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+        message.dispatch(event);
         expect(button.disabled).toBe(true);
         reject(new Error("roll failed"));
-        await expect(action).rejects.toThrow("roll failed");
+        await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalledOnce());
+        expect(errorLog).toHaveBeenCalledWith("HM3 | Chat card action failed", expect.any(Error));
         expect(button.disabled).toBe(false);
+        errorLog.mockRestore();
     });
 
     it("ignores an injury action whose token is unavailable", async () => {
         const message = root();
         HarnMasterActor.chatListeners(message);
         const { button, event } = click({ action: "injury", tokenId: "missing" });
-        await Promise.all(message.dispatch(event));
+        message.dispatch(event);
         expect(injuryRoll).not.toHaveBeenCalled();
         expect(button.disabled).toBe(false);
     });
@@ -84,8 +94,40 @@ describe("chat card actions", () => {
         const message = root();
         HarnMasterActor.chatListeners(message);
         const { button, event } = click({ action: "injury" });
-        await Promise.all(message.dispatch(event));
+        message.dispatch(event);
         expect(injuryRoll).not.toHaveBeenCalled();
         expect(button.disabled).toBe(false);
+    });
+
+    it("rolls injury for the defender when the attacker token has disappeared", async () => {
+        const message = root();
+        HarnMasterActor.chatListeners(message);
+        const { event } = click({
+            action: "injury",
+            visibleActorId: "defender",
+            tokenId: "token-1",
+            atkTokenId: "deleted-attacker",
+            attackWeapon: "Sword",
+            aim: "high",
+            aspect: "edged",
+            impact: "10",
+        });
+        message.dispatch(event);
+        await vi.waitFor(() => expect(injuryRoll).toHaveBeenCalledOnce());
+        expect(injuryRoll).toHaveBeenCalledWith(
+            token.actor,
+            expect.objectContaining({ attackerId: "deleted-attacker", attackWeapon: "Sword" }),
+        );
+        expect(canvas.tokens.get).not.toHaveBeenCalledWith("deleted-attacker");
+    });
+
+    it("leaves another system's card buttons alone", () => {
+        const message = root();
+        HarnMasterActor.chatListeners(message);
+        const { button, event } = click({ action: "injury", tokenId: "token-1" }, false);
+        message.dispatch(event);
+        expect(event.preventDefault).not.toHaveBeenCalled();
+        expect(button.disabled).toBe(false);
+        expect(injuryRoll).not.toHaveBeenCalled();
     });
 });

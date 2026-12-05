@@ -880,13 +880,19 @@ export class HarnMasterActor extends Actor {
         // Hold one bound reference. renderChatLog fires on every re-render, and
         // a fresh `.bind()` would be a new function each time -- which
         // addEventListener cannot dedupe, so handlers would stack.
-        HarnMasterActor._chatCardHandler ??=
-            HarnMasterActor._onChatCardAction.bind(HarnMasterActor);
+        HarnMasterActor._chatCardHandler ??= (event) => {
+            void HarnMasterActor._onChatCardAction(event).catch((error) => {
+                console.error("HM3 | Chat card action failed", error);
+                globalThis.ui?.notifications?.error?.(
+                    "Unable to complete the chat action. See the console for details.",
+                );
+            });
+        };
         root.addEventListener("click", HarnMasterActor._chatCardHandler);
     }
 
     static async _onChatCardAction(event) {
-        const button = event.target.closest(".card-buttons button");
+        const button = event.target.closest(".hm3.chat-card .card-buttons button");
         if (!button) return null;
         HarnMasterActor._handledChatEvents ??= new WeakSet();
         if (HarnMasterActor._handledChatEvents.has(event)) return null;
@@ -925,7 +931,8 @@ export class HarnMasterActor extends Actor {
             }
 
             let atkToken = null;
-            if (button.dataset.atkTokenId) {
+            const defenseAction = ["dodge", "ignore", "block", "counterstrike"].includes(action);
+            if (defenseAction || action === "dta-attack") {
                 atkToken = globalThis.canvas?.tokens?.get(button.dataset.atkTokenId);
                 if (!atkToken) {
                     console.warn(
@@ -937,7 +944,7 @@ export class HarnMasterActor extends Actor {
             }
 
             let defToken = null;
-            if (button.dataset.defTokenId) {
+            if (defenseAction) {
                 defToken = globalThis.canvas?.tokens?.get(button.dataset.defTokenId);
                 if (!defToken) {
                     console.warn(
