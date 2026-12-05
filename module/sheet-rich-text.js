@@ -1,6 +1,7 @@
 const FIELDS = new Set(["system.description", "system.biography"]);
 const baselines = new WeakMap();
 const watched = new WeakSet();
+const discarding = new WeakSet();
 const pending = new WeakMap();
 const frozen = new WeakMap();
 const sourceSelector = ":scope > .source-editor";
@@ -42,6 +43,7 @@ export function watchRichText(sheet) {
             });
         });
         editor.addEventListener("save", (event) => {
+            if (discarding.has(editor)) return;
             const baseline = baselines.get(editor);
             if (baseline && conflict(sheet, editor, baseline)) {
                 event.preventDefault();
@@ -83,6 +85,23 @@ function thaw(sheet) {
     frozen.delete(sheet);
 }
 
+function freeze(sheet, editors) {
+    if (!frozen.has(sheet)) {
+        frozen.set(
+            sheet,
+            editors.map((editor) => ({ editor, disabled: editor.disabled, inert: editor.inert })),
+        );
+    }
+    for (const editor of editors) {
+        editor.disabled = true;
+        editor.inert = true;
+    }
+}
+
+function stopDetachedChange(editor) {
+    editor.addEventListener("change", (event) => event.stopPropagation(), { once: true });
+}
+
 /**
  * Check drafts at the moment a sheet would replace its HTML. A targeted save
  * queues a fresh render; until then the old form stays visible and editors are
@@ -113,21 +132,12 @@ export function prepareRichTextReplacement(sheet) {
     if (!dirty.length) {
         // A detached old editor must not submit stale form fields on disconnect.
         for (const editor of editors.filter((entry) => entry.open)) {
-            editor.addEventListener("change", (event) => event.stopPropagation(), { once: true });
+            stopDetachedChange(editor);
         }
         return true;
     }
     const values = Object.fromEntries(dirty.map((editor) => [editor.name, editor.value]));
-    if (!frozen.has(sheet)) {
-        frozen.set(
-            sheet,
-            editors.map((editor) => ({ editor, disabled: editor.disabled, inert: editor.inert })),
-        );
-    }
-    for (const editor of editors) {
-        editor.disabled = true;
-        editor.inert = true;
-    }
+    freeze(sheet, editors);
     const saving = Promise.resolve()
         .then(() => sheet.document.update(values))
         .then(() => {
@@ -163,19 +173,48 @@ export function prepareRichTextReplacement(sheet) {
     return false;
 }
 
-/** Wait for an in-flight draft save before closing the sheet. */
+/** Save open drafts before closing, or let the user discard a conflicting draft. */
 export async function waitForRichTextBeforeClose(sheet) {
     const saving = pending.get(sheet);
     if (saving) await saving;
-    for (const editor of allEditors(sheet).filter((entry) => entry.open)) {
-        const baseline = baselines.get(editor);
-        if (
-            editor.querySelector(sourceSelector) ||
-            (baseline && conflict(sheet, editor, baseline))
-        ) {
-            warning();
-            throw new Error("Copy the open text draft before closing the sheet.");
+    const editors = allEditors(sheet);
+    const open = editors.filter((entry) => entry.open);
+    if (!open.length) return;
+    freeze(sheet, editors);
+    try {
+        let conflicting = false;
+        const dirty = [];
+        for (const editor of open) {
+            const baseline = baselines.get(editor);
+            if (!baseline)
+                throw new Error("The text editor is opening; try closing the sheet again.");
+            if (conflict(sheet, editor, baseline)) conflicting = true;
+            if (editor.querySelector(sourceSelector) || editor.value !== baseline.editorValue)
+                dirty.push(editor);
         }
+        if (conflicting) {
+            const discard = await foundry.applications.api.DialogV2.confirm({
+                window: { title: "Text changed elsewhere" },
+                content:
+                    "<p>Another user changed this text. Close without saving your drafts? The saved text remains unchanged.</p>",
+                yes: { label: "Discard drafts and close" },
+                no: { label: "Keep editing", default: true },
+            });
+            if (discard !== true) throw new Error("The sheet remains open with your drafts.");
+            for (const editor of open) discarding.add(editor);
+        } else if (dirty.length) {
+            const values = Object.fromEntries(dirty.map((editor) => [editor.name, editor.value]));
+            await sheet.document.update(values);
+            for (const [name, value] of Object.entries(values)) {
+                if (sheet.document.system[name.slice("system.".length)] !== value) {
+                    throw new Error(`Unable to save ${name} before closing the sheet.`);
+                }
+            }
+        }
+        for (const editor of open) stopDetachedChange(editor);
+    } catch (error) {
+        thaw(sheet);
+        throw error;
     }
 }
 

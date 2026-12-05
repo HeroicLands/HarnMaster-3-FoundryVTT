@@ -342,6 +342,78 @@ describe("esoteric edit controls", () => {
         expect(editor.value).toBe("draft");
     });
 
+    it("waits for a normal open draft to save before allowing close", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "draft";
+        let finishUpdate;
+        document.update.mockImplementationOnce(
+            () =>
+                new Promise((resolve) => {
+                    finishUpdate = () => {
+                        document.system.description = "draft";
+                        resolve();
+                    };
+                }),
+        );
+        let closed = false;
+        const closing = waitForRichTextBeforeClose(sheet).then(() => {
+            closed = true;
+        });
+        await vi.waitFor(() => expect(finishUpdate).toBeTypeOf("function"));
+        expect(closed).toBe(false);
+        expect(editor.inert).toBe(true);
+        expect(document.update).toHaveBeenCalledWith({ "system.description": "draft" });
+        finishUpdate();
+        await closing;
+        expect(closed).toBe(true);
+        const stopPropagation = vi.fn();
+        listeners.get("change")({ stopPropagation });
+        expect(stopPropagation).toHaveBeenCalledOnce();
+    });
+
+    it("saves an open HTML source draft before close", async () => {
+        const { sheet, document, editor } = editorFixture();
+        editor.source = { value: "source draft" };
+        editor.value = editor.source.value;
+        editor.isDirty = () => false;
+        await waitForRichTextBeforeClose(sheet);
+        expect(document.update).toHaveBeenCalledWith({ "system.description": "source draft" });
+        expect(document.system.description).toBe("source draft");
+    });
+
+    it("keeps the draft and editor available when its close-time save is cancelled", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "draft";
+        document.update = vi.fn(async () => {});
+        await expect(waitForRichTextBeforeClose(sheet)).rejects.toThrow(/Unable to save/);
+        expect(editor.inert).toBe(false);
+        expect(editor.disabled).toBe(false);
+        expect(editor.value).toBe("draft");
+        expect(listeners.has("change")).toBe(false);
+    });
+
+    it("leaves a conflicting draft open unless discarding it is explicitly chosen", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "my draft";
+        document.system.description = "GM's text";
+        const confirm = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        foundry.applications.api.DialogV2 = { confirm };
+        await expect(waitForRichTextBeforeClose(sheet)).rejects.toThrow(/remains open/);
+        expect(editor.inert).toBe(false);
+        expect(editor.value).toBe("my draft");
+        expect(document.update).not.toHaveBeenCalled();
+        await waitForRichTextBeforeClose(sheet);
+        expect(document.system.description).toBe("GM's text");
+        expect(document.update).not.toHaveBeenCalled();
+        const saveEvent = { preventDefault: vi.fn() };
+        listeners.get("save")(saveEvent);
+        expect(saveEvent.preventDefault).not.toHaveBeenCalled();
+        const changeEvent = { stopPropagation: vi.fn() };
+        listeners.get("change")(changeEvent);
+        expect(changeEvent.stopPropagation).toHaveBeenCalledOnce();
+        expect(confirm.mock.calls[0][0].no.default).toBe(true);
+    });
+
     for (const type of ["spell", "invocation", "psionic"]) {
         it(`prepares and renders the ${type} item sheet without reading legacy data`, async () => {
             const enrichHTML = vi.fn(async (text) => `enriched:${text}`);
