@@ -117,7 +117,7 @@ There are a few things to keep in mind as you are filling out your characters.
 
 ### Movement and range
 
-Enter movement and missile weapon ranges in feet. Each point of physical penalty reduces effective movement by five feet, to a minimum of zero. Set the scene grid units to `ft` or `feet` for automatic combat measurement. Missile attacks on scenes using other units offer a choice of range; melee measurement requires a foot-based scene or Theatre of the Mind. Melee reach is five feet, regardless of the grid scale.
+Enter movement and missile weapon ranges in feet. Each point of physical penalty reduces effective movement by five feet, to a minimum of zero. Combat measurement recognizes feet, meters, centimeters, kilometers, yards, and miles. When scene units or token positions cannot be measured, choose missile range or confirm melee reach manually. Theatre of the Mind allows players to choose range. Melee reach is five feet, regardless of the grid scale.
 
 ### Description and Biography
 

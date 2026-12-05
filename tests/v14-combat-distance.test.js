@@ -53,11 +53,18 @@ describe("v14 combat range", () => {
             setCanvas({ distance: 5, spaces: 1, units });
             expect(rangeToTarget(source, target), units).toBe(5);
         }
-        for (const units of ["m", "meters", "", "hexes"]) {
+        for (const units of ["", "hexes"]) {
             const measurePath = setCanvas({ distance: 5, spaces: 1, units });
             expect(rangeToTarget(source, target), units).toBeNull();
             expect(measurePath).not.toHaveBeenCalled();
         }
+    });
+
+    it("converts metric distance to feet", () => {
+        setCanvas({ distance: 1.524, units: "m" });
+        expect(rangeToTarget(source, target)).toBeCloseTo(5);
+        setCanvas({ distance: 3.048, units: "meters" });
+        expect(rangeToTarget(source, target)).toBeCloseTo(10);
     });
 
     it("honors theatre of the mind and refuses missing canvas tokens", () => {
@@ -65,9 +72,9 @@ describe("v14 combat range", () => {
         expect(rangeToTarget(source, target)).toBe(0);
         expect(measurePath).not.toHaveBeenCalled();
         setCanvas({ distance: 5, spaces: 1 });
-        expect(rangeToTarget(source, { id: "missing" })).toBe(9999);
+        expect(rangeToTarget(source, { id: "missing" })).toBeNull();
         vi.stubGlobal("canvas", undefined);
-        expect(rangeToTarget(source, target)).toBe(9999);
+        expect(rangeToTarget(source, target)).toBeNull();
     });
 });
 
@@ -128,12 +135,38 @@ describe("missile attack range defaults", () => {
     });
 
     it("lets players choose range when scene units are not feet", async () => {
-        const dialog = await dialogFor({ totm: false, units: "m" });
+        const dialog = await dialogFor({ totm: false, units: "hexes" });
         expect(dialog.distance).toBeUndefined();
         expect(dialog.defaultRange).toBe("Extreme (40)");
         expect(ui.notifications.warn).toHaveBeenCalledWith(
-            expect.stringContaining("units to feet"),
+            expect.stringContaining("units are not recognized"),
         );
+    });
+
+    it("asks for melee reach when scene units cannot be measured", async () => {
+        const confirm = vi.fn(async () => false);
+        vi.stubGlobal("foundry", { applications: { api: { DialogV2: { confirm } } } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "hexes" }, getFlag: () => false },
+        });
+        expect(await meleeAttack(attack, defend)).toBeNull();
+        expect(confirm).toHaveBeenCalledWith(
+            expect.objectContaining({
+                content: expect.stringContaining("within five feet"),
+            }),
+        );
+    });
+
+    it("rejects a measured ten-foot distance in a metric scene", async () => {
+        const warn = vi.fn();
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("canvas", {
+            scene: { grid: { units: "m" }, getFlag: () => false },
+            tokens: { get: (id) => centers.get(id) },
+            grid: { measurePath: () => ({ distance: 3.048 }) },
+        });
+        expect(await meleeAttack(attack, defend)).toBeNull();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside of melee range"));
     });
 
     it("does not allow a ten-foot grid space as five-foot melee reach", async () => {
