@@ -26,11 +26,15 @@
         </div>
     </div>
 
-    {{#if rangeDist}}
+    {{#if rangeText}}
     <div class="card-content flex-group-center">
-        <span class="label">Distance (Range/Mod):</span>
+        <span class="label"
+            >{{#if hasRangeDistance}}Distance (Range/Mod):{{else}}Range/Mod:{{/if}}</span
+        >
         <span class="value"
-            >{{rangeDist}} ({{rangeText}}/{{rangeModSign}}{{rangeModifierAbs}})</span
+            >{{#if hasRangeDistance}}{{rangeDist}}
+            ({{/if}}{{rangeText}}/{{rangeModSign}}{{rangeModifierAbs}}{{#if
+            hasRangeDistance}}){{/if}}</span
         >
     </div>
 
@@ -40,7 +44,7 @@
             >WARNING: Distance exceeds the extreme range for this weapon.</span
         >
     </div>
-    {{/if}} {{/if}} {{#if (or rangeDist addlModifierAbs)}}
+    {{/if}} {{/if}} {{#if (or rangeText addlModifierAbs)}}
     <div class="grid grid-2col">
         <div class="card-content flexrow">
             <span class="label">AML:</span>
@@ -60,7 +64,7 @@
     <div class="card-content flex-group-center">
         <span class="label">Effective AML:</span>
         <span class="value"
-            >{{origAML}} {{#if rangeDist}}{{rangeModSign}} {{rangeModifierAbs}} {{/if}}{{#if
+            >{{origAML}} {{#if rangeText}}{{rangeModSign}} {{rangeModifierAbs}} {{/if}}{{#if
             addlModifierAbs}}{{addlModifierSign}} {{addlModifierAbs}} {{/if}}=
             <strong>{{effAML}}</strong></span
         >

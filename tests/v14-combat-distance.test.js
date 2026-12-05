@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { readFileSync } from "node:fs";
+import Handlebars from "handlebars";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { meleeAttack, missileAttack, rangeToTarget } from "../module/combat.js";
 import { DiceHM3 } from "../module/dice-hm3.js";
@@ -65,6 +67,17 @@ describe("v14 combat range", () => {
         expect(rangeToTarget(source, target)).toBeCloseTo(5);
         setCanvas({ distance: 3.048, units: "meters" });
         expect(rangeToTarget(source, target)).toBeCloseTo(10);
+    });
+
+    it("recognizes full centimeter and kilometer labels", () => {
+        for (const units of ["centimeter", "centimeters", "centimetre", "centimetres"]) {
+            setCanvas({ distance: 152.4, units });
+            expect(rangeToTarget(source, target), units).toBeCloseTo(5);
+        }
+        for (const units of ["kilometer", "kilometers", "kilometre", "kilometres"]) {
+            setCanvas({ distance: 0.001524, units });
+            expect(rangeToTarget(source, target), units).toBeCloseTo(5);
+        }
     });
 
     it("honors theatre of the mind and refuses missing canvas tokens", () => {
@@ -179,5 +192,33 @@ describe("missile attack range defaults", () => {
         });
         expect(await meleeAttack(attack, defend)).toBeNull();
         expect(warn).toHaveBeenCalledWith(expect.stringContaining("10 feet"));
+    });
+});
+
+describe("missile attack chat card", () => {
+    const handlebars = Handlebars.create();
+    handlebars.registerHelper("or", (a, b) => a || b);
+    handlebars.registerHelper("gt", (a, b) => a > b);
+    const template = handlebars.compile(
+        readFileSync(new URL("../templates/chat/attack-card.html", import.meta.url), "utf8"),
+    );
+    const data = {
+        rangeText: "Long",
+        rangeModSign: "-",
+        rangeModifierAbs: 40,
+        origAML: 80,
+        effAML: 40,
+    };
+
+    it("shows the selected band and penalty without a measured distance", () => {
+        const html = template(data);
+        expect(html).toContain("Long/-40");
+        expect(html).toMatch(/80\s+-\s+40\s+=/);
+    });
+
+    it("shows a measured zero distance and its range", () => {
+        const html = template({ ...data, hasRangeDistance: true, rangeDist: 0 });
+        expect(html).toContain("0 (Long/-40)");
+        expect(html).toMatch(/80\s+-\s+40\s+=/);
     });
 });
