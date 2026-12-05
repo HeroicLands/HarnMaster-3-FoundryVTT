@@ -2,9 +2,11 @@ const FIELDS = new Set(["system.description", "system.biography"]);
 const baselines = new WeakMap();
 const watched = new WeakSet();
 const discarding = new WeakSet();
+const tearingDown = new WeakSet();
 const pending = new WeakMap();
 const frozen = new WeakMap();
 const sourceBaselines = new WeakMap();
+const sourceEntryValues = new WeakMap();
 const sourceSelector = ":scope > .source-editor";
 
 function allEditors(sheet) {
@@ -26,10 +28,11 @@ function isDirty(editor, baseline) {
     if (source && !sourceBaselines.has(source)) {
         throw new Error("The HTML source editor is opening; try again.");
     }
-    return (
-        editor.value !== baseline.editorValue ||
-        (source && source.value !== sourceBaselines.get(source))
-    );
+    const sourceBaseline = source && sourceBaselines.get(source);
+    return source ?
+            sourceBaseline.editorValue !== baseline.editorValue ||
+                source.value !== sourceBaseline.value
+        :   editor.value !== baseline.editorValue;
 }
 
 function conflict(sheet, editor, baseline) {
@@ -60,13 +63,18 @@ export function watchRichText(sheet) {
         });
         const observeSource = () => {
             const source = editor.querySelector(sourceSelector);
-            if (source && !sourceBaselines.has(source)) sourceBaselines.set(source, source.value);
+            if (source && !sourceBaselines.has(source)) {
+                sourceBaselines.set(source, {
+                    value: source.value,
+                    editorValue: sourceEntryValues.get(editor) ?? editor.value,
+                });
+            }
         };
         if (typeof MutationObserver !== "undefined") {
             new MutationObserver(observeSource).observe(editor, { childList: true });
         }
         const save = (event) => {
-            if (discarding.has(editor)) return;
+            if (discarding.has(editor) || tearingDown.has(editor)) return;
             event.preventDefault();
             event.stopImmediatePropagation?.();
             void saveEditor(sheet, editor);
@@ -75,6 +83,9 @@ export function watchRichText(sheet) {
         editor.addEventListener(
             "click",
             (event) => {
+                if (event.target.closest?.('button[data-action="source-code"]')) {
+                    sourceEntryValues.set(editor, editor.value);
+                }
                 if (event.target.closest?.('button[data-action="save"]')) save(event);
             },
             true,
@@ -103,18 +114,23 @@ async function saveEditor(sheet, editor) {
             return;
         }
         const value = draftValue(editor);
-        if (!isDirty(editor, baseline)) return;
-        freeze(sheet, allEditors(sheet));
-        const saving = Promise.resolve().then(() =>
-            sheet.document.update({ [editor.name]: value }),
-        );
-        pending.set(sheet, saving);
-        await saving;
-        if (currentField(sheet, editor) !== value) throw new Error("Text update was cancelled.");
-        baselines.set(editor, { editorValue: editor.value, documentValue: value });
-        const source = editor.querySelector(sourceSelector);
-        if (source) sourceBaselines.set(source, source.value);
-        ui.notifications.info("Text saved.");
+        if (isDirty(editor, baseline)) {
+            freeze(sheet, allEditors(sheet));
+            const saving = Promise.resolve().then(() =>
+                sheet.document.update({ [editor.name]: value }),
+            );
+            pending.set(sheet, saving);
+            await saving;
+            if (currentField(sheet, editor) !== value)
+                throw new Error("Text update was cancelled.");
+        }
+        const button = editor.querySelector('button[data-action="save"]');
+        if (!button) throw new Error("The editor save control is unavailable.");
+        stopDetachedChange(editor);
+        thaw(sheet);
+        button.click();
+        pending.delete(sheet);
+        void sheet.render();
     } catch (error) {
         console.error(error);
         ui.notifications.error("Could not save the text; your draft is still open.");
@@ -170,6 +186,7 @@ function freeze(sheet, editors) {
 }
 
 function stopDetachedChange(editor) {
+    tearingDown.add(editor);
     editor.addEventListener("change", (event) => event.stopPropagation(), { once: true });
 }
 

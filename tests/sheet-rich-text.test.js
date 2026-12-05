@@ -198,7 +198,8 @@ describe("esoteric edit controls", () => {
             inert: false,
             isDirty: () => true,
             source: null,
-            querySelector: () => editor.source,
+            querySelector: (selector) =>
+                selector === ":scope > .source-editor" ? editor.source : editor.saveButton,
             addEventListener: vi.fn((type, callback) => listeners.set(type, callback)),
         };
         let source = null;
@@ -399,7 +400,11 @@ describe("esoteric edit controls", () => {
     });
 
     it("does not overwrite remote text when an unchanged source editor is open", async () => {
-        const { sheet, document, editor } = editorFixture();
+        const { sheet, document, editor, listeners } = editorFixture();
+        listeners.get("click")({
+            target: { closest: (selector) => selector.includes("source-code") },
+        });
+        editor.value = "formatted old";
         editor.source = { value: "formatted old" };
         document.system.description = "remote edit";
         await waitForRichTextBeforeClose(sheet);
@@ -421,7 +426,7 @@ describe("esoteric edit controls", () => {
                         throw new Error("failed");
                     });
             const event = {
-                target: { closest: () => true },
+                target: { closest: (selector) => selector.includes("save") },
                 preventDefault: vi.fn(),
                 stopImmediatePropagation: vi.fn(),
             };
@@ -433,6 +438,36 @@ describe("esoteric edit controls", () => {
             expect(editor.inert).toBe(false);
         },
     );
+
+    it("allows native teardown after a successful explicit save", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.value = "draft";
+        const nativeSave = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
+        editor.saveButton = {
+            click: vi.fn(() => {
+                listeners.get("save")(nativeSave);
+                editor.open = false;
+            }),
+        };
+        listeners.get("click")({
+            target: { closest: (selector) => selector.includes("save") },
+            preventDefault: vi.fn(),
+            stopImmediatePropagation: vi.fn(),
+        });
+        await vi.waitFor(() => expect(editor.saveButton.click).toHaveBeenCalledOnce());
+        expect(document.system.description).toBe("draft");
+        expect(nativeSave.preventDefault).not.toHaveBeenCalled();
+        expect(editor.open).toBe(false);
+        expect(sheet.render).toHaveBeenCalled();
+    });
+
+    it("permits native editor teardown after a clean sheet refresh", () => {
+        const { sheet, listeners } = editorFixture();
+        expect(prepareRichTextReplacement(sheet)).toBe(true);
+        const nativeSave = { preventDefault: vi.fn() };
+        listeners.get("save")(nativeSave);
+        expect(nativeSave.preventDefault).not.toHaveBeenCalled();
+    });
 
     it("keeps the draft and editor available when its close-time save is cancelled", async () => {
         const { sheet, document, editor, listeners } = editorFixture();
