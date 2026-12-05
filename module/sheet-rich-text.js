@@ -5,6 +5,7 @@ const discarding = new WeakSet();
 const tearingDown = new WeakSet();
 const pending = new WeakMap();
 const frozen = new WeakMap();
+const detachedChanges = new WeakMap();
 const sourceBaselines = new WeakMap();
 const sourceEntryValues = new WeakMap();
 const sourceSelector = ":scope > .source-editor";
@@ -17,6 +18,10 @@ function allEditors(sheet) {
 
 function currentField(sheet, editor) {
     return sheet.document.system[editor.name.slice("system.".length)] ?? "";
+}
+
+function cleanField(sheet, name, value) {
+    return sheet.document.system.schema.getField(name.slice("system.".length)).clean(value);
 }
 
 function draftValue(editor) {
@@ -40,7 +45,7 @@ function conflict(sheet, editor, baseline) {
     return (
         current !== baseline.documentValue &&
         isDirty(editor, baseline) &&
-        current !== draftValue(editor)
+        current !== cleanField(sheet, editor.name, draftValue(editor))
     );
 }
 
@@ -56,6 +61,11 @@ export function watchRichText(sheet) {
         if (watched.has(editor)) continue;
         watched.add(editor);
         editor.addEventListener("open", () => {
+            tearingDown.delete(editor);
+            discarding.delete(editor);
+            const handler = detachedChanges.get(editor);
+            if (handler) editor.removeEventListener("change", handler);
+            detachedChanges.delete(editor);
             baselines.set(editor, {
                 editorValue: editor.value,
                 documentValue: editor.dataset.originalValue ?? "",
@@ -74,7 +84,10 @@ export function watchRichText(sheet) {
             new MutationObserver(observeSource).observe(editor, { childList: true });
         }
         const save = (event) => {
-            if (discarding.has(editor) || tearingDown.has(editor)) return;
+            if (discarding.has(editor) || tearingDown.has(editor)) {
+                if (event.type === "save") tearingDown.delete(editor);
+                return;
+            }
             event.preventDefault();
             event.stopImmediatePropagation?.();
             void saveEditor(sheet, editor);
@@ -121,7 +134,7 @@ async function saveEditor(sheet, editor) {
             );
             pending.set(sheet, saving);
             await saving;
-            if (currentField(sheet, editor) !== value)
+            if (currentField(sheet, editor) !== cleanField(sheet, editor.name, value))
                 throw new Error("Text update was cancelled.");
         }
         const button = editor.querySelector('button[data-action="save"]');
@@ -129,6 +142,7 @@ async function saveEditor(sheet, editor) {
         stopDetachedChange(editor);
         thaw(sheet);
         button.click();
+        editor.dataset.originalValue = currentField(sheet, editor);
         pending.delete(sheet);
         void sheet.render();
     } catch (error) {
@@ -187,7 +201,14 @@ function freeze(sheet, editors) {
 
 function stopDetachedChange(editor) {
     tearingDown.add(editor);
-    editor.addEventListener("change", (event) => event.stopPropagation(), { once: true });
+    const previous = detachedChanges.get(editor);
+    if (previous) editor.removeEventListener("change", previous);
+    const handler = (event) => {
+        event.stopPropagation();
+        detachedChanges.delete(editor);
+    };
+    detachedChanges.set(editor, handler);
+    editor.addEventListener("change", handler, { once: true });
 }
 
 /**
@@ -230,7 +251,10 @@ export function prepareRichTextReplacement(sheet) {
         .then(() => sheet.document.update(values))
         .then(() => {
             for (const [name, value] of Object.entries(values)) {
-                if (sheet.document.system[name.slice("system.".length)] !== value) {
+                if (
+                    sheet.document.system[name.slice("system.".length)] !==
+                    cleanField(sheet, name, value)
+                ) {
                     throw new Error(`Unable to save ${name} before refreshing the sheet.`);
                 }
             }
@@ -295,7 +319,10 @@ export async function waitForRichTextBeforeClose(sheet) {
             );
             await sheet.document.update(values);
             for (const [name, value] of Object.entries(values)) {
-                if (sheet.document.system[name.slice("system.".length)] !== value) {
+                if (
+                    sheet.document.system[name.slice("system.".length)] !==
+                    cleanField(sheet, name, value)
+                ) {
                     throw new Error(`Unable to save ${name} before closing the sheet.`);
                 }
             }

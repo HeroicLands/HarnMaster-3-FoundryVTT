@@ -201,6 +201,9 @@ describe("esoteric edit controls", () => {
             querySelector: (selector) =>
                 selector === ":scope > .source-editor" ? editor.source : editor.saveButton,
             addEventListener: vi.fn((type, callback) => listeners.set(type, callback)),
+            removeEventListener: vi.fn((type, callback) => {
+                if (listeners.get(type) === callback) listeners.delete(type);
+            }),
         };
         let source = null;
         Object.defineProperty(editor, "source", {
@@ -218,7 +221,11 @@ describe("esoteric edit controls", () => {
         const field = makeEditor("system.description", "old");
         const document = {
             name: "Original name",
-            system: { description: "old", biography: "bio" },
+            system: {
+                description: "old",
+                biography: "bio",
+                schema: { getField: () => ({ clean: (value) => value.trim() }) },
+            },
             update: vi.fn(async (changes) => {
                 document.system.description = changes["system.description"];
             }),
@@ -445,7 +452,7 @@ describe("esoteric edit controls", () => {
         const nativeSave = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
         editor.saveButton = {
             click: vi.fn(() => {
-                listeners.get("save")(nativeSave);
+                listeners.get("save")({ ...nativeSave, type: "save" });
                 editor.open = false;
             }),
         };
@@ -461,11 +468,72 @@ describe("esoteric edit controls", () => {
         expect(sheet.render).toHaveBeenCalled();
     });
 
+    it("guards a reopened editor after an earlier save", async () => {
+        const { document, editor, listeners } = editorFixture();
+        globalThis.ui = { notifications: { warn: vi.fn(), error: vi.fn() } };
+        editor.value = "first draft";
+        editor.saveButton = {
+            click: vi.fn(() => {
+                listeners.get("save")({ type: "save", preventDefault: vi.fn() });
+                editor.open = false;
+            }),
+        };
+        const saveClick = () => ({
+            target: { closest: (selector) => selector.includes("save") },
+            preventDefault: vi.fn(),
+            stopImmediatePropagation: vi.fn(),
+        });
+        listeners.get("click")(saveClick());
+        await vi.waitFor(() => expect(editor.saveButton.click).toHaveBeenCalledOnce());
+        editor.open = true;
+        listeners.get("open")();
+        editor.value = "second draft";
+        document.update = vi.fn().mockRejectedValue(new Error("cancelled"));
+        const event = saveClick();
+        listeners.get("click")(event);
+        expect(event.preventDefault).toHaveBeenCalledOnce();
+        await vi.waitFor(() => expect(ui.notifications.error).toHaveBeenCalled());
+        expect(editor.open).toBe(true);
+        expect(editor.value).toBe("second draft");
+        expect(editor.saveButton.click).toHaveBeenCalledOnce();
+    });
+
+    it("accepts the field-cleaned source value when saving and closing", async () => {
+        const { sheet, document, editor, listeners } = editorFixture();
+        editor.source = { value: "old" };
+        editor.source.value = "source draft\n";
+        document.update.mockImplementation(async (changes) => {
+            document.system.description = changes["system.description"].trim();
+        });
+        await waitForRichTextBeforeClose(sheet);
+        expect(document.system.description).toBe("source draft");
+        expect(listeners.has("change")).toBe(true);
+    });
+
+    it("accepts the field-cleaned source value for explicit save", async () => {
+        const { document, editor, listeners } = editorFixture();
+        editor.source = { value: "old" };
+        editor.source.value = "source draft\n";
+        document.update.mockImplementation(async (changes) => {
+            document.system.description = changes["system.description"].trim();
+        });
+        editor.saveButton = {
+            click: vi.fn(() => listeners.get("save")({ type: "save", preventDefault: vi.fn() })),
+        };
+        listeners.get("click")({
+            target: { closest: (selector) => selector.includes("save") },
+            preventDefault: vi.fn(),
+            stopImmediatePropagation: vi.fn(),
+        });
+        await vi.waitFor(() => expect(editor.saveButton.click).toHaveBeenCalledOnce());
+        expect(document.system.description).toBe("source draft");
+    });
+
     it("permits native editor teardown after a clean sheet refresh", () => {
         const { sheet, listeners } = editorFixture();
         expect(prepareRichTextReplacement(sheet)).toBe(true);
         const nativeSave = { preventDefault: vi.fn() };
-        listeners.get("save")(nativeSave);
+        listeners.get("save")({ ...nativeSave, type: "save" });
         expect(nativeSave.preventDefault).not.toHaveBeenCalled();
     });
 
