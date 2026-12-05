@@ -365,7 +365,10 @@ export class HarnMasterActor extends Actor {
         actorData.encumbrance = encumbrance;
 
         // Setup temporary work values masking the base values
-        eph.move = actorData.move.base;
+        eph.move =
+            this.type === "character" && actorData.move.base == null ?
+                actorData.abilities.agility.base * 5
+            :   actorData.move.base;
         eph.fatigue = actorData.fatigue;
         eph.strength = actorData.abilities.strength.base;
         eph.stamina = actorData.abilities.stamina.base;

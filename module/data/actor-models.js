@@ -179,6 +179,9 @@ export class CharacterModel extends ActorBaseModel {
     /** @override */
     static defineSchema() {
         return Object.assign(super.defineSchema(), {
+            move: new fields.SchemaField({
+                base: new fields.NumberField({ required: true, nullable: true, initial: null }),
+            }),
             gender: new fields.StringField({ required: true, blank: true, initial: "" }),
             occupation: new fields.StringField({ required: true, blank: true, initial: "" }),
         });
