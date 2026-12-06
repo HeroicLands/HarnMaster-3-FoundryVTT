@@ -1,5 +1,6 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import { weaponAspects } from "./dice-logic.js";
+import { showDice3d } from "./dice-so-nice.js";
 import {
     aimModifier,
     dodgeModifiedEml,
@@ -631,16 +632,8 @@ export async function meleeCounterstrikeResume(
         target: csEffEML,
     });
 
-    // If we have "Dice So Nice" module, roll them dice!
-    if (game.dice3d) {
-        const aRoll = atkRoll.rollObj;
-        aRoll.dice[0].options.colorset = "glitterparty";
-        await game.dice3d.showForRoll(aRoll, game.user, true);
-
-        const cRoll = csRoll.rollObj;
-        cRoll.dice[0].options.colorset = "bloodmoon";
-        await game.dice3d.showForRoll(cRoll, game.user, true);
-    }
+    await showDice3d(atkRoll.rollObj, { colorset: "glitterparty" });
+    await showDice3d(csRoll.rollObj, { colorset: "bloodmoon" });
 
     const atkResult = rollResultCode(atkRoll);
     const defResult = rollResultCode(csRoll);
@@ -853,15 +846,8 @@ export async function dodgeResume(
         target: effDML,
     });
 
-    if (game.dice3d) {
-        const aRoll = atkRoll.rollObj;
-        aRoll.dice[0].options.colorset = "glitterparty";
-        await game.dice3d.showForRoll(aRoll, game.user, true);
-
-        const dRoll = defRoll.rollObj;
-        dRoll.dice[0].options.colorset = "bloodmoon";
-        await game.dice3d.showForRoll(dRoll, game.user, true);
-    }
+    await showDice3d(atkRoll.rollObj, { colorset: "glitterparty" });
+    await showDice3d(defRoll.rollObj, { colorset: "bloodmoon" });
 
     const atkResult = rollResultCode(atkRoll);
     const defResult = rollResultCode(defRoll);
@@ -1083,15 +1069,8 @@ export async function blockResume(
         target: effDML,
     });
 
-    if (game.dice3d) {
-        const aRoll = atkRoll.rollObj;
-        aRoll.dice[0].options.colorset = "glitterparty";
-        await game.dice3d.showForRoll(aRoll, game.user, true);
-
-        const dRoll = defRoll.rollObj;
-        dRoll.dice[0].options.colorset = "bloodmoon";
-        await game.dice3d.showForRoll(dRoll, game.user, true);
-    }
+    await showDice3d(atkRoll.rollObj, { colorset: "glitterparty" });
+    await showDice3d(defRoll.rollObj, { colorset: "bloodmoon" });
 
     const atkResult = rollResultCode(atkRoll);
     const defResult = rollResultCode(defRoll);
@@ -1354,11 +1333,7 @@ export async function ignoreResume(
 
     const effDML = 0;
 
-    if (game.dice3d) {
-        const aRoll = atkRoll.rollObj;
-        aRoll.dice[0].options.colorset = "glitterparty";
-        await game.dice3d.showForRoll(aRoll, game.user, true);
-    }
+    await showDice3d(atkRoll.rollObj, { colorset: "glitterparty" });
 
     const atkResult = rollResultCode(atkRoll);
     let combatResult;
