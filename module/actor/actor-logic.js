@@ -308,17 +308,15 @@ export function calcGearWeightTotals(items) {
 }
 
 /**
- * The current Move speed. A base move under 25 is taken to be specified in
- * hexes, so the physical penalty applies one for one; a base of 25 or more is
- * in feet, so each penalty point costs 5. Move cannot go below 0.
+ * The current Move speed in feet. Each physical penalty point costs 5 feet.
+ * Move cannot go below 0.
  *
  * @param {number} move - Move after modifiers.
- * @param {number} baseMove - The unmodified base move, which fixes the unit.
  * @param {number} physicalPenalty
  * @returns {number}
  */
-export function calcEffectiveMove(move, baseMove, physicalPenalty) {
-    return Math.max(move - (baseMove < 25 ? physicalPenalty : physicalPenalty * 5), 0);
+export function calcEffectiveMove(move, physicalPenalty) {
+    return Math.max(move - physicalPenalty * 5, 0);
 }
 
 /**

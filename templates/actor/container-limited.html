@@ -50,8 +50,21 @@
                     height="300"
                     width="200" />
                 <div class="facade-description">
-                    {{editor adata.description target="system.description" button=true
-                    editable=editable}}
+                    {{#if editable}}
+                    <prose-mirror
+                        name="system.description"
+                        value="{{adata.description}}"
+                        data-original-value="{{adata.description}}"
+                        data-document-uuid="{{document.uuid}}"
+                        toggled
+                        relative
+                        >{{{enrichedDescription}}}</prose-mirror
+                    >
+                    {{else}}
+                    <div class="editor">
+                        <div class="editor-content">{{{enrichedDescription}}}</div>
+                    </div>
+                    {{/if}}
                 </div>
             </div>
         </div>

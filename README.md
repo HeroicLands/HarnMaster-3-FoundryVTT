@@ -115,6 +115,10 @@ A roll becomes blind only when it was made as a Public Roll; Self, GM and Blind 
 
 There are a few things to keep in mind as you are filling out your characters.
 
+### Movement and range
+
+A character with automatic movement uses base Agility multiplied by five. Enter a movement value to use a manual base; zero is a valid manual value. Enter movement and missile weapon ranges in feet. Each point of physical penalty reduces effective movement by five feet, to a minimum of zero. Combat measurement recognizes feet, meters, centimeters, kilometers, yards, and miles. When scene units or token positions cannot be measured, choose missile range or confirm melee reach manually. Theatre of the Mind allows players to choose range. Melee reach is one grid space on a gridded scene and five feet on a gridless scene.
+
 ### Description and Biography
 
 The Description represents readily-apparent information about your character; this information is available to anyone who observes or interacts with your character. Any information you would share with others (even if untrue) can be placed in this area, and anyone with even limited access to your character sheet can observe it.

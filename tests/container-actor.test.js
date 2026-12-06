@@ -76,4 +76,40 @@ describe("HarnMasterActor data preparation by actor type", () => {
         actor.prepareDerivedData();
         expect(actor.system.abilities.strength.modified).toBe(12);
     });
+    it("derives unset character movement from base agility without writing the source", () => {
+        for (const value of [null, undefined]) {
+            const system = characterSystem();
+            system.move.base = value;
+            const actor = build("character", system);
+            actor.prepareBaseData();
+            expect(system.eph.move).toBe(60);
+            expect(system.move.base).toBe(value);
+            system.abilities.agility.base = 8;
+            actor.prepareBaseData();
+            expect(system.eph.move).toBe(40);
+        }
+    });
+
+    it("preserves every supplied movement value, including zero", () => {
+        for (const value of [0, 12, 24, 25]) {
+            const system = characterSystem();
+            system.move.base = value;
+            const actor = build("character", system);
+            actor.prepareBaseData();
+            expect(system.eph.move).toBe(value);
+            expect(system.move.base).toBe(value);
+        }
+    });
+
+    it("uses the prepared automatic base for movement effects", () => {
+        for (const applyEffect of [(move) => move + 5, (move) => move * 2, () => 17]) {
+            const system = characterSystem();
+            system.move.base = null;
+            const actor = build("character", system);
+            actor.prepareBaseData();
+            system.eph.move = applyEffect(system.eph.move);
+            actor.prepareDerivedData();
+            expect(system.move.effective).toBe(applyEffect(60));
+        }
+    });
 });

@@ -1,6 +1,13 @@
 import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
+import {
+    currentFormData,
+    finishRichTextReplacement,
+    prepareRichTextReplacement,
+    waitForRichTextBeforeClose,
+    watchRichText,
+} from "../sheet-rich-text.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -50,6 +57,31 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
                 root: true,
             },
         };
+    }
+
+    /* -------------------------------------------- */
+
+    /** @override */
+    _replaceHTML(result, content, options) {
+        if (!prepareRichTextReplacement(this)) return;
+        try {
+            return super._replaceHTML(result, content, options);
+        } finally {
+            finishRichTextReplacement(this);
+        }
+    }
+
+    /** @override */
+    async _preClose(options) {
+        await waitForRichTextBeforeClose(this);
+        await super._preClose(options);
+    }
+
+    /** @override */
+    _processFormData(event, form, formData) {
+        return currentFormData(this, event, formData, () =>
+            super._processFormData(event, form, formData),
+        );
     }
 
     /* -------------------------------------------- */
@@ -136,17 +168,26 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         }
 
         data.descriptionPage = await this.#resolveDescriptionPage();
+        if (!data.descriptionPage) {
+            data.enrichedDescription =
+                await foundry.applications.ux.TextEditor.implementation.enrichHTML(
+                    this.item.system.description ?? "",
+                    {
+                        relativeTo: this.item,
+                        secrets: this.item.isOwner,
+                        rollData: this.item.getRollData(),
+                    },
+                );
+        }
 
         data.effects = {};
         this.item.effects.forEach((effect) => {
-            effect._getSourceName().then(() => {
-                data.effects[effect.id] = {
-                    source: effect.sourceName,
-                    duration: utility.aeDuration(effect),
-                    data: effect,
-                    changes: utility.aeChanges(effect),
-                };
-            });
+            data.effects[effect.id] = {
+                source: effect.sourceName,
+                duration: utility.aeDuration(effect),
+                data: effect,
+                changes: utility.aeChanges(effect),
+            };
         });
 
         return data;
@@ -165,7 +206,11 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         if (!uuid) return null;
 
         const { TextEditor } = foundry.applications.ux;
-        const options = { relativeTo: this.item };
+        const options = {
+            relativeTo: this.item,
+            secrets: this.item.isOwner,
+            rollData: this.item.getRollData(),
+        };
         let page = null;
         try {
             page = await fromUuid(uuid);
@@ -173,9 +218,12 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
             page = null;
         }
 
-        if (page?.text?.content) {
+        if (page?.testUserPermission(game.user, "OBSERVER") && page.text?.content) {
             return {
-                html: await TextEditor.implementation.enrichHTML(page.text.content, options),
+                html: await TextEditor.implementation.enrichHTML(page.text.content, {
+                    ...options,
+                    secrets: page.isOwner,
+                }),
                 uuid,
                 name: page.name,
                 unavailable: false,
@@ -202,6 +250,7 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;
+        watchRichText(this);
 
         // Held per instance: _onRender runs on every render and `this.element`
         // persists, so a fresh `.bind()` would stack handlers rather than replace.
