@@ -1,5 +1,43 @@
 # hm3
 
+## 1.7.0
+
+**Characters and sheets**
+
+- The system requires Foundry 14.359 or newer.
+- A new armor item named "crested helm" gets the crested helmet icon instead of a broken image.
+- Endurance taken from the Condition skill is rounded to the nearest whole number on the character sheet, matching the value encumbrance uses.
+- The Actors directory's right-click menu can show an actor's façade artwork, with Show Players.
+- Typing in a sheet's filter no longer swallows the next click, and the filter stays applied.
+- An item whose description points to a journal page shows that page's text on its sheet.
+- Character and item descriptions use the current rich text editor, with drafts protected when sheets refresh or close.
+- Spells, invocations, and psionic abilities open for editing from their character sheet entries.
+- Character movement can use automatic Agility-based movement or an explicitly entered value, including zero.
+- Item shortcuts reuse matching executable hotbar macros.
+
+**Compendiums**
+
+- Invocations retain their deity on sheets and chat cards and use the matching ritual skill for their roll targets.
+- Psionic talents in the standard items compendium show their fatigue cost in brackets, such as Hex [F2], and gain no specialty bonus on development rolls.
+
+**Rules and combat**
+
+- Active Effect bonuses to Weapon Attack ML, Melee Attacks or Missile Attacks apply to attack rolls and Eff AML on the attack card.
+- An Active Effect bonus to Melee Defenses applies to a block's defense roll.
+- An attack aimed High or Low now takes a -10 modifier to the attacker's effective AML, shown on the attack card; Mid carries none.
+- A GM can list skills whose public rolls are made blind automatically.
+- d6 ability rolls post their chat cards, complete without an error and run the actor's custom roll macro.
+- An attribute roll made on d6 now shows a positive modifier with a plus sign, as the d100 roll does.
+- A d6 ability test uses its target as it is: an ability of 2 no longer succeeds on a roll of 5, and the card no longer reports the target as capped.
+- Choosing a defense for a token you do not control, or one that is not on the scene, shows a warning instead of doing nothing.
+- Attacking with a weapon that is not equipped, or dismissing the weapon choice, shows a message.
+- Combat attack and defense rolls finish and post their results even when Dice So Nice fails to show its 3D dice.
+- Choosing Dodge opens a dialog with an additional modifier, as Block does.
+- Dodging a high-velocity missile rolls against half the dodge skill.
+- Dodge takes the outnumbered penalty of 10 per whole attacker beyond the first, the same as Block and Counterstrike, instead of a part-way figure for a fractional count.
+- Movement and missile ranges use feet. Combat accounts for scene units and asks for guidance when distance cannot be measured.
+- With two weapons of the same name, a damage roll uses the aspects of the weapon rolled for.
+
 ## 1.6.5
 
 ### Patch Changes
