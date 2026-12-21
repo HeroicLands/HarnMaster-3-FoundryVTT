@@ -42,6 +42,6 @@ jobs:
     full-e2e:
         needs: requested
         if: ${{ needs.requested.outputs.run == 'true' && !startsWith(github.event.pull_request.title, 'WIP:') }}
-        uses: HeroicLands/.github/.gitea/workflows/e2e-full.yml@0d732a7d56cd67262c53908be9d19b08d7a092e7 # main
+        uses: HeroicLands/.github/.gitea/workflows/e2e-full.yml@f0b4919bba1abe59bfca280bca1405f5634ee36e # main
         with:
             package: hm3
