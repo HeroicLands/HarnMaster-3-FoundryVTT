@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-name="Layer 1" viewBox="0 0 100 100" x="0px" y="0px"><title>Artboard 28</title><path d="M79,17H59v8H69.34L59,35.29a30,30,0,0,0-39.4,2.63l-1.41,1.41a4,4,0,0,0,0,5.66L33.79,60.56,23.34,71,29,76.66,39.44,66.21,55,81.77a4,4,0,0,0,5.66,0l1.41-1.41a30,30,0,0,0,2.64-39.41L75,30.66V41h8V21A4,4,0,0,0,79,17ZM26.78,42.24A22,22,0,0,1,53.32,41L39.44,54.9ZM62.86,59.14a21.83,21.83,0,0,1-5.09,14.08L45.1,60.56,59,46.68A21.83,21.83,0,0,1,62.86,59.14Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="hunting-title">
+  <title id="hunting-title">Hunting</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Hunting</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Hunting</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A curved hunting horn with a narrow mouthpiece and a wide, flared bell, hung from a looped cord.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;hunting&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M9.72 65.72A1.5 1.5 0 0 1 10.04 63.6L11.69 62.41A1.5 1.5 0 0 1 13.7 62.64L15.8 65.06L19.16 68.17L22.83 70.9L26.78 73.22L30.96 75.09L35.32 76.49L39.81 77.41L44.37 77.84L48.95 77.77L53.49 77.2L57.94 76.14L62.26 74.6L66.38 72.6L70.25 70.16L73.84 67.32L76.06 65.13A1.5 1.5 0 0 1 78.15 65.12L84.62 71.36A1.5 1.5 0 0 1 84.57 73.57L81.64 76.12L77.12 79.27L72.27 81.9L67.17 83.99L61.87 85.51L56.44 86.44L50.94 86.77L45.43 86.5L39.99 85.63L34.67 84.18L29.54 82.15L24.67 79.57L20.11 76.48L15.91 72.91L12.12 68.9L9.72 65.72ZM75.88 67.14A2 2 0 0 1 75.33 65.14L79.17 51.81A0.79 0.79 0 0 1 80.19 51.28L80.98 51.57L82.53 52.23L84.04 52.97L85.51 53.8L86.93 54.71L88.29 55.69L89.59 56.76L90.84 57.89L92.01 59.1L93.12 60.37L94.15 61.7L95.11 63.08L95.98 64.52L96.77 66.01L97.48 67.53L97.79 68.32A0.83 0.83 0 0 1 97.31 69.4L84.88 74.15A2 2 0 0 1 82.79 73.73L75.88 67.14ZM7.64 65.46L4.14 60.96A4 4 0 0 1 10.46 56.04L13.96 60.54A4 4 0 0 1 7.64 65.46ZM16.55 69.96A31.8 31.8 0 1 1 73.16 74.91A1.5 1.5 0 0 1 70.6 73.33A28.8 28.8 0 1 0 19.34 68.85A1.5 1.5 0 0 1 16.55 69.96ZM52 28A4 4 0 0 1 44 28A4 4 0 0 1 52 28Z"/>
+</svg>

@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-name="Layer 1" viewBox="0 0 100 100" x="0px" y="0px"><title>update 5 mei</title><path d="M87.1,63.06H14.62A1.5,1.5,0,0,1,13.19,62L13,61.44a44.67,44.67,0,0,1,.18-27.14,1.5,1.5,0,0,1,2-.92c.13.05,10.79,4.24,27.34-2.33a1.49,1.49,0,0,1,1.25.06c.23.12,23.1,12,34.65,12.64C82.4,44,85.17,45,86.9,47c2.54,2.9,2.21,7,1.9,10.91-.1,1.28-.2,2.49-.2,3.65A1.5,1.5,0,0,1,87.1,63.06Zm-71.36-3h69.9c0-.8.1-1.6.17-2.39.28-3.47.54-6.74-1.17-8.7-1.17-1.34-3.25-2.07-6.36-2.24C67,46.11,46.85,36,43,34.07c-13.88,5.34-23.73,3.61-27.39,2.58A41.64,41.64,0,0,0,15.73,60.06Z"/><path d="M82.83,69.07H18.75a5.63,5.63,0,0,1-5.62-5.63V61.56a1.5,1.5,0,0,1,1.5-1.5H87a1.5,1.5,0,0,1,1.5,1.5v1.88A5.63,5.63,0,0,1,82.83,69.07Zm-66.71-6v.38a2.63,2.63,0,0,0,2.63,2.63H82.83a2.63,2.63,0,0,0,2.63-2.63v-.38Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="shoe-title">
+  <title id="shoe-title">Shoe</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Shoe</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Shoe</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>An ankle boot seen from the side, with a rounded toe cap, a tongue, laced eyelets, a thick sole and a raised heel.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;shoe&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M55.98 15.1A1.12 1.12 0 0 1 57.1 14L81.1 14A3 3 0 0 1 84.09 16.9L85.9 72.9A3 3 0 0 1 82.9 76L13 76A3 3 0 0 1 10 73L10 68.27A3 3 0 0 0 9.95 67.73L9.81 66.96L9.76 65.9L9.84 64.84L10.06 63.8L10.4 62.8L10.88 61.85L11.47 60.97L12.17 60.17L12.97 59.47L13.85 58.88L14.8 58.4L15.8 58.06L16.84 57.84L17.9 57.76L18.96 57.81L19.48 57.91A1.58 1.58 0 0 0 20.47 57.76L21.66 57.16L23.34 56.34L25.03 55.56L26.73 54.8L28.45 54.07L30.17 53.37L31.91 52.7L33.66 52.06L35.42 51.45L37.19 50.86L38.97 50.31L40.76 49.79L42.56 49.3L44.37 48.83L46.18 48.4L47.09 48.2A1.91 1.91 0 0 0 48.4 47.16L48.95 46.01L49.84 44L50.67 41.96L51.45 39.9L52.16 37.82L52.82 35.71L53.41 33.59L53.95 31.46L54.42 29.31L54.83 27.14L55.18 24.97L55.47 22.79L55.7 20.6L55.86 18.4L55.96 16.2L55.98 15.1ZM55.56 18A2 2 0 0 1 53.62 15.51L55.62 7.51A2 2 0 0 1 57.56 6L64 6A2 2 0 0 1 66 8L66 16A2 2 0 0 1 64 18L55.56 18ZM55.68 24.74A1.3 1.3 0 0 0 56.32 27.26L64.32 25.26A1.3 1.3 0 0 0 63.68 22.74L55.68 24.74ZM53.68 32.74A1.3 1.3 0 0 0 54.32 35.26L62.32 33.26A1.3 1.3 0 0 0 61.68 30.74L53.68 32.74ZM51.68 40.74A1.3 1.3 0 0 0 52.32 43.26L60.32 41.26A1.3 1.3 0 0 0 59.68 38.74L51.68 40.74ZM20.16 58.51A1.3 1.3 0 0 0 19.06 60.86A16.7 16.7 0 0 1 28.13 71.68A1.3 1.3 0 0 0 30.64 71A19.3 19.3 0 0 0 20.16 58.51ZM8 81A3 3 0 0 1 11 78L87 78A3 3 0 0 1 90 81L90 83A3 3 0 0 1 87 86L11 86A3 3 0 0 1 8 83L8 81ZM66 82A2 2 0 0 1 68 80L88 80A2 2 0 0 1 90 82L90 92A2 2 0 0 1 88 94L68 94A2 2 0 0 1 66 92L66 82Z"/>
+</svg>

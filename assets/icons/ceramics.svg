@@ -1,4 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100;" xml:space="preserve"><style type="text/css">
-	.st0{fill:none;stroke:#000000;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
-	.st1{fill:none;stroke:#000000;stroke-width:2;stroke-miterlimit:10;}
-</style><path d="M23.666,58.254c0,8.811,4.33,16.919,11.619,21.833l-2.092,8.834c-0.07,0.298-0.001,0.611,0.189,0.851  c0.189,0.24,0.479,0.38,0.784,0.38h31.667c0.306,0,0.595-0.14,0.784-0.38c0.19-0.239,0.259-0.553,0.189-0.851l-2.092-8.834  c7.29-4.915,11.619-13.023,11.619-21.833c0-9.514-5.09-18.22-13.337-22.903c0.157-0.82,0.236-1.635,0.236-2.431  c0-2.353-0.631-4.657-1.829-6.692l1.888-7.492c2.521-0.385,4.459-2.566,4.459-5.193v-2.391c0-0.553-0.448-1-1-1h-33.5  c-0.552,0-1,0.447-1,1v2.391c0,2.511,1.778,4.598,4.138,5.114c0.075,0.034,0.159,0.045,0.242,0.06  c0.027,0.005,0.052,0.016,0.08,0.02l1.888,7.492c-1.198,2.035-1.829,4.34-1.829,6.692c0,0.796,0.079,1.61,0.236,2.431  C28.756,40.034,23.666,48.74,23.666,58.254z M35.431,88.151l1.732-7.312h25.674l1.732,7.312H35.431z M63.042,78.791  c-0.021,0.013-0.035,0.033-0.054,0.048H37.011c-0.02-0.015-0.033-0.035-0.054-0.048c-2.693-1.714-4.969-3.891-6.76-6.39h39.605  C68.011,74.9,65.735,77.077,63.042,78.791z M71.084,70.401H28.915c-2.095-3.631-3.249-7.794-3.249-12.147  c0-4.436,1.203-8.678,3.369-12.353h41.928c2.166,3.674,3.369,7.917,3.369,12.353C74.333,62.607,73.179,66.771,71.084,70.401z   M38.929,34.657c-0.095-0.588-0.161-1.17-0.161-1.737c0-1.942,0.53-3.835,1.495-5.529l19.485,0.021  c0.957,1.688,1.484,3.574,1.484,5.508c0,0.567-0.066,1.15-0.161,1.737H38.929z M59.546,25.411l-19.098-0.02l-1.674-6.641h22.449  L59.546,25.411z M34.249,13.542v-1.391h31.5v1.391c0,1.743-1.381,3.159-3.105,3.238c-0.05-0.008-0.096-0.03-0.148-0.03H37.058  C35.476,16.531,34.249,15.184,34.249,13.542z M38.609,36.75c0.046-0.024,0.08-0.062,0.121-0.093h22.539  c0.041,0.031,0.075,0.068,0.121,0.093c3.325,1.765,6.115,4.231,8.251,7.151H30.358C32.494,40.981,35.284,38.515,38.609,36.75z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="ceramics-title">
+  <title id="ceramics-title">Ceramics</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Ceramics</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Ceramics</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A round-bellied pot with a short neck and a band around it, standing on a potter&apos;s wheel, with a curved stroke on each side showing the spin.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;ceramics&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M39.1 16.74A2 2 0 0 1 40.95 14L59.05 14A2 2 0 0 1 60.9 16.74L58.27 23.33A0.59 0.59 0 0 0 58.71 24.13L59.43 24.26L60.83 24.64L62.19 25.15L63.49 25.77L64.74 26.51L65.91 27.37L67.01 28.32L68.01 29.37L68.92 30.5L69.71 31.71L70.4 32.99L70.97 34.32L71.42 35.7L71.74 37.11L71.94 38.55L71.97 39.43A2 2 0 0 0 72.32 40.47L73.01 41.47L73.84 43.03L74.49 44.69L74.96 46.4L75.22 48.16L75.29 49.94L75.15 51.71L74.82 53.46L74.29 55.15L73.58 56.78L72.68 58.32L71.62 59.74L70.41 61.04L69.05 62.19L67.58 63.18L66.43 63.77A2 2 0 0 1 65.51 64L34.49 64A2 2 0 0 1 33.57 63.77L32.42 63.18L30.95 62.19L29.59 61.04L28.38 59.74L27.32 58.32L26.42 56.78L25.71 55.15L25.18 53.46L24.85 51.71L24.71 49.94L24.78 48.16L25.04 46.4L25.51 44.69L26.16 43.03L26.99 41.47L27.68 40.47A2 2 0 0 0 28.03 39.43L28.06 38.55L28.26 37.11L28.58 35.7L29.03 34.32L29.6 32.99L30.29 31.71L31.08 30.5L31.99 29.37L32.99 28.32L34.09 27.37L35.26 26.51L36.51 25.77L37.81 25.15L39.17 24.64L40.57 24.26L41.29 24.13A0.59 0.59 0 0 0 41.73 23.33L39.1 16.74ZM33 42.5A1.5 1.5 0 0 0 33 45.5L67 45.5A1.5 1.5 0 0 0 67 42.5L33 42.5ZM14 74A4 4 0 0 1 18 70L82 70A4 4 0 0 1 86 74L86 74A4 4 0 0 1 82 78L18 78A4 4 0 0 1 14 74L14 74ZM53 78L53 90A3 3 0 0 1 47 90L47 78A3 3 0 0 1 53 78ZM34 89L66 89A3 3 0 0 1 66 95L34 95A3 3 0 0 1 34 89ZM16.93 62.67A39 39 0 0 1 11.85 33.89A3 3 0 0 1 17.72 35.14A33 33 0 0 0 22.01 59.49A3 3 0 0 1 16.93 62.67ZM88.15 33.89A39 39 0 0 1 83.07 62.67A3 3 0 0 1 77.99 59.49A33 33 0 0 0 82.28 35.14A3 3 0 0 1 88.15 33.89Z"/>
+</svg>

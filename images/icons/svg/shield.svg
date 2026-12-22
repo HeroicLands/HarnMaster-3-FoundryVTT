@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><g><g><path fill="#000000" d="M50,5c-1.267,0-2.533,0.4-3.6,1.2C35.768,14.174,28.075,17,17,17c-3.314,0-6,2.686-6,6v27    c0,13.34,6.537,25.348,18.903,34.727c8.942,6.782,17.862,9.832,18.238,9.959C48.762,94.895,49.41,95,50.057,95    c0.649,0,1.299-0.105,1.922-0.316c0.374-0.127,9.268-3.178,18.183-9.963C82.486,75.342,89,63.336,89,50V23c0-3.314-2.686-6-6-6    c-11.075,0-18.768-2.826-29.4-10.8C52.533,5.4,51.267,5,50,5L50,5z"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="shield-title">
+  <title id="shield-title">Shield</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Shield</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Shield</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A heater shield with a flat top, curved sides meeting in a point at the bottom, and a raised rim around its face.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;shield&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M14 12.25A2.03 2.03 0 0 1 16.24 10.23L18.48 10.47L22.98 10.87L27.47 11.22L31.97 11.5L36.48 11.72L40.98 11.87L45.49 11.97L50 12L54.51 11.97L59.02 11.87L63.52 11.72L68.03 11.5L72.53 11.22L77.02 10.87L81.52 10.47L83.76 10.23A2.03 2.03 0 0 1 86 12.25L86 39.74A4 4 0 0 1 85.97 40.26L85.44 44.23L84.63 48.42L83.56 52.56L82.26 56.62L80.71 60.6L78.93 64.48L76.92 68.24L74.69 71.88L72.25 75.38L69.6 78.73L66.76 81.91L63.73 84.92L60.53 87.74L57.17 90.37L53.65 92.79L51.83 93.9A3.53 3.53 0 0 1 48.17 93.9L46.35 92.79L42.83 90.37L39.47 87.74L36.27 84.92L33.24 81.91L30.4 78.73L27.75 75.38L25.31 71.88L23.08 68.24L21.07 64.48L19.29 60.6L17.74 56.62L16.44 52.56L15.37 48.42L14.56 44.23L14.03 40.26A4 4 0 0 1 14 39.74L14 12.25ZM21 18.82L21 39.87A2 2 0 0 0 21.02 40.13L21.46 43.44L22.12 46.85L22.98 50.21L24.03 53.52L25.28 56.76L26.71 59.92L28.33 62.99L30.12 65.97L32.09 68.83L34.22 71.57L36.5 74.18L38.94 76.66L41.52 78.98L44.22 81.15L47.06 83.16L48.94 84.34A2 2 0 0 0 51.06 84.34L52.94 83.16L55.78 81.15L58.48 78.98L61.06 76.66L63.5 74.18L65.78 71.57L67.91 68.83L69.88 65.97L71.67 62.99L73.29 59.92L74.72 56.76L75.97 53.52L77.02 50.21L77.88 46.85L78.54 43.44L78.98 40.13A2 2 0 0 0 79 39.87L79 18.82A1.64 1.64 0 0 0 77.19 17.19L75.39 17.37L71.77 17.7L68.15 17.97L64.52 18.2L60.89 18.37L57.26 18.5L53.63 18.57L50 18.6L46.37 18.57L42.74 18.5L39.11 18.37L35.48 18.2L31.85 17.97L28.23 17.7L24.61 17.37L22.81 17.19A1.64 1.64 0 0 0 21 18.82ZM25 22.57A1.41 1.41 0 0 1 26.56 21.16L28.11 21.33L31.23 21.61L34.36 21.85L37.48 22.05L40.61 22.2L43.74 22.31L46.87 22.38L50 22.4L53.13 22.38L56.26 22.31L59.39 22.2L62.52 22.05L65.64 21.85L68.77 21.61L71.89 21.33L73.44 21.16A1.41 1.41 0 0 1 75 22.57L75 39.91A1.5 1.5 0 0 1 74.99 40.09L74.63 43.03L74.08 46.04L73.36 49.01L72.47 51.94L71.41 54.8L70.18 57.61L68.79 60.33L67.25 62.97L65.55 65.51L63.71 67.95L61.73 70.28L59.62 72.49L57.38 74.58L55.03 76.53L52.57 78.34L50.82 79.47A1.5 1.5 0 0 1 49.18 79.47L47.43 78.34L44.97 76.53L42.62 74.58L40.38 72.49L38.27 70.28L36.29 67.95L34.45 65.51L32.75 62.97L31.21 60.33L29.82 57.61L28.59 54.8L27.53 51.94L26.64 49.01L25.92 46.04L25.37 43.03L25.01 40.09A1.5 1.5 0 0 1 25 39.91L25 22.57Z"/>
+</svg>

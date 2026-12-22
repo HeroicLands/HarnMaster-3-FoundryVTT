@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><path d="M89.67,62.989c-0.896-2.981-4.474-6.412-4.325-13.123C85.793,31.375,83.258,28.69,74.011,26.9  c2.685-9.097,21.027-41.905-9.544-2.684C20.921,20.637,13.913,63.885,7.5,94.605h60.248c-3.878-10.737-10.737-23.265-8.501-27.888  c2.387-3.579,7.904,6.413,15.51,11.483C85.196,84.763,93.398,71.191,89.67,62.989L89.67,62.989z M79.678,69.85  c-1.938,1.491-7.009-4.623-9.544-7.755c-15.658-20.58-27.588,2.685-17.448,23.115l-32.211,0.447  c2.833-16.255,8.65-64.722,53.239-49.361c4.475,1.79,1.79,10.29,3.281,17.299C77.889,59.858,83.406,67.016,79.678,69.85z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="unicorn-title">
+  <title id="unicorn-title">Unicorn</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Unicorn</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Unicorn</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>The head and neck of a unicorn in profile facing left, with a long, grooved horn, a pointed ear and a tufted mane.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;unicorn&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M11.96 58.44A2.72 2.72 0 0 1 12.17 57.59L12.85 56L13.76 54.03L14.73 52.09L15.75 50.18L16.82 48.29L17.95 46.44L19.14 44.62L20.37 42.84L21.66 41.09L23 39.38L24.38 37.71L25.81 36.08L27.29 34.49L28.82 32.95L30.39 31.45L31.77 30.21A4 4 0 0 0 32.19 29.76L32.63 29.23L33.31 28.5L34.03 27.82L34.79 27.18L35.6 26.59L36.44 26.06L37.31 25.58L38.21 25.16L39.14 24.8L40.09 24.5L41.05 24.26L42.03 24.08L43.02 23.96L44.01 23.91L45.01 23.92L45.5 23.96A2.81 2.81 0 0 1 46.45 24.21L47.58 24.72L49.12 25.52L50.61 26.41L52.06 27.38L53.44 28.42L54.77 29.54L56.03 30.73L57.23 31.99L58.36 33.32L59.41 34.7L60.38 36.13L61.28 37.62L62.09 39.16L62.81 40.74L63.45 42.35L63.94 43.82A4 4 0 0 0 64.08 44.18L65.32 46.98L66.58 49.98L67.79 53.01L68.93 56.06L70.02 59.13L71.05 62.22L72.02 65.33L72.93 68.46L73.77 71.61L74.56 74.77L75.29 77.94L75.95 81.13L76.56 84.33L77.1 87.55L77.58 90.77L77.79 92.38A1.43 1.43 0 0 1 76.37 94L40.76 94A1.05 1.05 0 0 1 39.77 93.27L39.53 92.55L39.13 91.07L38.79 89.58L38.5 88.08L38.28 86.57L38.13 85.05L38.03 83.53L38 82L38.03 80.47L38.13 78.95L38.28 77.43L38.5 75.92L38.79 74.42L39.13 72.93L39.53 71.45L39.88 70.38A1.43 1.43 0 0 0 39.91 69.61L39.81 69.22L39.52 68.47L39.14 67.76L38.68 67.1L38.13 66.51L37.52 65.99L36.84 65.56L36.11 65.21L35.35 64.96L34.56 64.81L33.76 64.76L32.96 64.81L32.17 64.97L31.4 65.22L30.68 65.56L30.34 65.78A3.19 3.19 0 0 1 29.62 66.13L18.42 69.86A0.94 0.94 0 0 1 17.63 69.76L17.25 69.53L16.54 69L15.86 68.42L15.23 67.8L14.65 67.13L14.12 66.42L13.64 65.67L13.21 64.89L12.84 64.09L12.54 63.26L12.29 62.4L12.1 61.54L11.98 60.66L11.92 59.77L11.93 58.88L11.96 58.44ZM36.6 42A2.6 2.6 0 0 0 31.4 42A2.6 2.6 0 0 0 36.6 42ZM18.8 61A1.8 1.8 0 0 0 15.2 61A1.8 1.8 0 0 0 18.8 61ZM30.85 33.37A1 1 0 0 1 29.41 33.12L14.02 10.03A1 1 0 0 1 15.5 8.72L37.05 27.19A1 1 0 0 1 37 28.75L30.85 33.37ZM22 21.13L23.2 22.47L26.8 19.27L25.6 17.93L22 21.13ZM16.79 13.73L18.01 15.07L20.21 13.07L18.99 11.73L16.79 13.73ZM43 28.2A1 1 0 0 1 42.22 27L45.17 13.74A1 1 0 0 1 47.1 13.67L51.52 28.41A1 1 0 0 1 50.37 29.67L43 28.2ZM49.1 26.74A2 2 0 0 1 50.95 24L60.31 24A2 2 0 0 1 62.28 25.67L63.77 34.64A2 2 0 0 0 65.35 36.27L72.1 37.62A2 2 0 0 1 73.68 39.91L72.26 48.41A2 2 0 0 0 73.49 50.6L80.25 53.3A2 2 0 0 1 81.4 55.79L78.51 64.48A2 2 0 0 0 79.38 66.83L86.29 70.97A2 2 0 0 1 86.97 73.71L82.65 80.91A2 2 0 0 0 82.7 83.05L87.93 90.89A2 2 0 0 1 86.26 94L77.35 94A2 2 0 0 1 75.5 92.74L49.1 26.74Z"/>
+</svg>

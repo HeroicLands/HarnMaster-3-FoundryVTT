@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><g><path d="M74.309,29.413c-5.538-3.692-1.055-12.659-3.165-11.34c-2.11,1.319-8.703,11.34-0.527,16.878   c8.175,5.538,12.395,13.977,10.549,18.973c-1.846,4.996-25.459,6.09-25.459,6.09s0.03,0.049,0.081,0.135   c6.725,1.354,14.324,9.793,16.669,18.302c0.357,1.294,0.491,2.489,0.471,3.607c0.349-0.076,0.6-0.38,0.725-0.966   c1.386-6.487,17.535-10.539,19.117-23.198C94.352,45.236,79.847,33.105,74.309,29.413z"/><path d="M18.834,53.924c-1.846-4.996,2.373-13.435,10.549-18.973c8.175-5.538,1.582-15.559-0.527-16.878   c-2.11-1.319,2.373,7.648-3.165,11.34C20.153,33.105,5.648,45.236,7.23,57.894c1.582,12.659,17.732,16.71,19.117,23.198   c0.125,0.586,0.375,0.89,0.725,0.966c-0.02-1.118,0.114-2.313,0.471-3.607c2.345-8.509,9.943-16.947,16.669-18.302   c0.052-0.086,0.081-0.135,0.081-0.135S20.68,58.92,18.834,53.924z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="horns-title">
+  <title id="horns-title">Horns</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Horns</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Horns</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A pair of tall, ridged horns that rise from a brow and curve outward toward their tips.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;horns&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M46.66 80.88A1 1 0 0 1 45.67 82L30.26 82A1 1 0 0 1 29.26 80.94L29.8 71.73A1 1 0 0 0 29.8 71.67L29.7 61.84A1 1 0 0 0 29.7 61.76L28.8 52.34A1 1 0 0 0 28.79 52.26L27.21 43.25A1 1 0 0 0 27.19 43.15L24.81 34.54A1 1 0 0 0 24.79 34.46L21.72 26.16A1 1 0 0 0 21.67 26.05L17.62 18.14A1 1 0 0 0 17.58 18.06L12.86 10.5A1 1 0 0 1 12.76 10.29L12.4 9.19A0.56 0.56 0 0 1 13.15 8.5L14.12 8.92A1 1 0 0 1 14.44 9.14L20.86 15.66A1 1 0 0 1 20.93 15.74L26.77 23.06A1 1 0 0 1 26.83 23.14L31.97 31.16A1 1 0 0 1 32.02 31.24L36.48 39.96A1 1 0 0 1 36.52 40.04L40.28 49.46A1 1 0 0 1 40.31 49.55L43.29 59.65A1 1 0 0 1 43.31 59.75L45.39 70.47A1 1 0 0 1 45.4 70.54L46.66 80.88ZM42.57 63.09L42.23 60.71L31.03 62.31L31.37 64.69L42.57 63.09ZM38.98 49.77L38.42 47.43L29.52 49.53L30.08 51.87L38.98 49.77ZM34.44 38.12L33.56 35.88L26.96 38.48L27.84 40.72L34.44 38.12ZM29.34 28.27L28.26 26.13L23.26 28.63L24.34 30.77L29.34 28.27ZM70.74 80.94A1 1 0 0 1 69.74 82L54.33 82A1 1 0 0 1 53.34 80.88L54.6 70.54A1 1 0 0 1 54.61 70.47L56.69 59.75A1 1 0 0 1 56.71 59.65L59.69 49.55A1 1 0 0 1 59.72 49.46L63.48 40.04A1 1 0 0 1 63.52 39.96L67.98 31.24A1 1 0 0 1 68.03 31.16L73.17 23.14A1 1 0 0 1 73.23 23.06L79.07 15.74A1 1 0 0 1 79.14 15.66L85.56 9.14A1 1 0 0 1 85.88 8.92L86.85 8.5A0.56 0.56 0 0 1 87.6 9.19L87.24 10.29A1 1 0 0 1 87.14 10.5L82.42 18.06A1 1 0 0 0 82.38 18.14L78.33 26.05A1 1 0 0 0 78.28 26.16L75.21 34.46A1 1 0 0 0 75.19 34.54L72.81 43.15A1 1 0 0 0 72.79 43.25L71.21 52.26A1 1 0 0 0 71.2 52.34L70.3 61.76A1 1 0 0 0 70.3 61.84L70.2 71.67A1 1 0 0 0 70.2 71.73L70.74 80.94ZM57.87 60.71L57.53 63.09L68.73 64.69L69.07 62.31L57.87 60.71ZM61.58 47.43L61.02 49.77L69.92 51.87L70.48 49.53L61.58 47.43ZM66.44 35.88L65.56 38.12L72.16 40.72L73.04 38.48L66.44 35.88ZM71.74 26.13L70.66 28.27L75.66 30.77L76.74 28.63L71.74 26.13ZM22.55 92A0.59 0.59 0 0 1 21.96 91.45L21.92 90.9L21.9 89.79L21.95 88.68L22.06 87.58L22.23 86.49L22.47 85.41L22.77 84.34L23.13 83.3L23.55 82.27L24.02 81.27L24.55 80.3L25.14 79.37L25.78 78.47L26.47 77.6L27.21 76.78L27.61 76.39A2.45 2.45 0 0 1 28.52 75.82L30.65 75.07L33.34 74.26L36.07 73.57L38.82 73.01L41.59 72.57L44.39 72.25L47.19 72.06L50 72L52.81 72.06L55.61 72.25L58.41 72.57L61.18 73.01L63.93 73.57L66.66 74.26L69.35 75.07L71.48 75.82A2.45 2.45 0 0 1 72.39 76.39L72.79 76.78L73.53 77.6L74.22 78.47L74.86 79.37L75.45 80.3L75.98 81.27L76.45 82.27L76.87 83.3L77.23 84.34L77.53 85.41L77.77 86.49L77.94 87.58L78.05 88.68L78.1 89.79L78.08 90.9L78.04 91.45A0.59 0.59 0 0 1 77.45 92L22.55 92Z"/>
+</svg>
