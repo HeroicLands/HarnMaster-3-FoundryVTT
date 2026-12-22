@@ -11,9 +11,8 @@
 # renders `assets/content/Homepage.md` with `package-build site build` into
 # `build/site/hm3/`.
 #
-# No page bounds are passed. The content tree holds only the homepage, and a
-# caller that states no bound is held by the shared workflow to exactly one
-# page.
+# No page bounds are passed. The shared workflow does not count the pages a
+# build creates.
 name: Deploy the HM3 site to Cloudflare Pages
 
 # Deploying is gated by the repository variable HL_DEPLOY_ENABLED.
@@ -36,12 +35,13 @@ jobs:
         # and the shared workflow creates it on the first run. A project cannot
         # be renamed later without losing its deployment history, so the name is
         # settled here once.
-        uses: HeroicLands/.github/.gitea/workflows/deploy-package-site.yml@f0b4919bba1abe59bfca280bca1405f5634ee36e # main
+        uses: HeroicLands/.github/.gitea/workflows/deploy-package-site.yml@30013f1c51f6b593d39730d285c891dfeaf83145 # main
         with:
             project: hm3-site
         # Passed by name, never `secrets: inherit` — inheriting would hand a
         # workflow in another repository every secret this one holds, for a job
-        # that needs two.
+        # that needs three.
         secrets:
             CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
             CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+            PACKAGE_BUILD_GITHUB_API_TOKEN: ${{ secrets.PACKAGE_BUILD_GITHUB_API_TOKEN }}

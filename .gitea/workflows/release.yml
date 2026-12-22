@@ -37,9 +37,10 @@ permissions:
 
 jobs:
     release:
-        uses: HeroicLands/.github/.gitea/workflows/release-foundry-package.yml@f0b4919bba1abe59bfca280bca1405f5634ee36e # main
+        uses: HeroicLands/.github/.gitea/workflows/release-foundry-package.yml@30013f1c51f6b593d39730d285c891dfeaf83145 # main
         with:
             package-kind: system
         secrets:
             RELEASE_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
             GH_RELEASE_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+            PACKAGE_BUILD_GITHUB_API_TOKEN: ${{ secrets.PACKAGE_BUILD_GITHUB_API_TOKEN }}
