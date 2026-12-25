@@ -3,7 +3,7 @@ import { HarnMasterActor } from "./actor/actor.js";
 import { HarnMasterCharacterSheet } from "./actor/character-sheet.js";
 import { HarnMasterCreatureSheet } from "./actor/creature-sheet.js";
 import { HarnMasterContainerSheet } from "./actor/container-sheet.js";
-import { HarnMasterCombat } from "./hm3-combat.js";
+import { HarnMasterCombat, combatantInitiative } from "./hm3-combat.js";
 import { HarnMasterItem } from "./item/item.js";
 import { HarnMasterItemSheet } from "./item/item-sheet.js";
 import { HM3ActiveEffectConfig } from "./hm3-active-effect-config.js";
@@ -226,8 +226,8 @@ Hooks.once("ready", function () {
 // that no die roll is needed.
 Hooks.on("preCreateCombatant", (combat, combatant, options, id) => {
     if (!combatant.initiative) {
-        let token = canvas.tokens.get(combatant.tokenId);
-        combatant.initiative = token.actor.system.initiative;
+        const initiative = combatantInitiative(combatant, canvas.tokens);
+        if (initiative !== undefined) combatant.initiative = initiative;
     }
 });
 

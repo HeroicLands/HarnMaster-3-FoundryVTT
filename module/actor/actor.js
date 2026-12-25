@@ -2,6 +2,7 @@ import { HM3 } from "../config.js";
 import { DiceHM3 } from "../dice-hm3.js";
 import * as macros from "../macros.js";
 import * as utility from "../utility.js";
+import { warnMissingReference } from "../missing-refs.js";
 import {
     calcEffectiveAbilities,
     calcEncumbrance,
@@ -187,27 +188,28 @@ export class HarnMasterActor extends Actor {
      * @param {*} items array of ItemData elements to populate
      */
     static async addItemsFromPack(itemNames, packNames, items) {
-        let itNames = foundry.utils.deepClone(itemNames);
+        let itNames = [...itemNames];
         const itemAry = [];
         for (let packName of packNames) {
             const pack = game.packs.get(packName);
-            await pack.getDocuments().then((result) => {
-                let chain = Promise.resolve();
-                result.forEach(async (item, index) => {
-                    chain = await chain.then(async () => {
-                        if (itNames.includes(item.name)) {
-                            const clone = item.toObject();
-                            clone.effects = clone.effects.contents;
-                            // Set the created time for added items
-                            if (clone.system?.hasOwnProperty("createdTime"))
-                                clone.system.createdTime = game.time.worldTime;
-                            itemAry.push(clone);
-                            // Ensure we don't continue looking for the itemName after we have found one
-                            itNames = itNames.filter((i) => i !== item.name);
-                        }
-                    });
-                });
-            });
+            if (!pack) {
+                warnMissingReference("compendium pack", packName);
+                continue;
+            }
+            const documents = await pack.getDocuments();
+            for (const item of documents) {
+                if (!itNames.includes(item.name)) continue;
+                const clone = item.toObject();
+                // Set the created time for added items
+                if (clone.system?.hasOwnProperty("createdTime"))
+                    clone.system.createdTime = game.time.worldTime;
+                itemAry.push(clone);
+                // Ensure we don't continue looking for the itemName after we have found one
+                itNames = itNames.filter((i) => i !== item.name);
+            }
+        }
+        for (const name of itNames) {
+            warnMissingReference(`item in ${packNames.join(", ")}`, name);
         }
         itemAry.sort((a, b) => itemNames.indexOf(a.name) - itemNames.indexOf(b.name));
         items.push(...itemAry);
@@ -579,9 +581,17 @@ export class HarnMasterActor extends Actor {
             if (it.id in totals.carried) it.system.isCarried = totals.carried[it.id];
         });
 
-        // Gear naming a container that cannot be found goes back on-person.
+        // Gear naming a container that cannot be found is listed on-person.
+        // Only the prepared value changes: the stored container ID stays, and
+        // the item sheet shows it, so a later save does not overwrite it.
         for (const id of totals.orphans) {
-            this.items.get(id).system.container = "on-person";
+            const item = this.items.get(id);
+            if (!item) continue;
+            warnMissingReference("container", item.system.container, {
+                owner: this,
+                source: item,
+            });
+            item.system.container = "on-person";
         }
     }
 
@@ -626,6 +636,8 @@ export class HarnMasterActor extends Actor {
                         itemData.attackModifier,
                         utility.actorAMLModifier(eph, it.type),
                     );
+                } else if (assocSkill) {
+                    this._warnMissingCombatSkill(it);
                 }
             } else if (it.type === "weapongear") {
                 // Reset mastery levels in case nothing matches
@@ -660,12 +672,27 @@ export class HarnMasterActor extends Actor {
                         itemData.defense,
                         utility.actorDMLModifier(eph),
                     );
+                } else if (assocSkill) {
+                    this._warnMissingCombatSkill(it);
                 }
             }
         });
 
         // Apply the individual AE for weapons
         this._applyWeaponActiveEffects();
+    }
+
+    /**
+     * Warn that a weapon's associated skill is not on this actor. The weapon
+     * keeps the unskilled mastery levels that a weapon with no associated
+     * skill has.
+     * @param {Item} weapon
+     */
+    _warnMissingCombatSkill(weapon) {
+        warnMissingReference("combat skill", weapon.system.assocSkill, {
+            owner: this,
+            source: weapon,
+        });
     }
 
     _setMinEML_AML_DML() {
@@ -676,6 +703,7 @@ export class HarnMasterActor extends Actor {
                 case "psionic":
                 case "spell":
                 case "invocation":
+                    if (itemData.skillMissing) break;
                     itemData.effectiveMasteryLevel = clampMasteryLevel(
                         itemData.effectiveMasteryLevel,
                     );
@@ -695,6 +723,33 @@ export class HarnMasterActor extends Actor {
 
     _refreshSpellsAndInvocations() {
         this._resetAllSpellsAndInvocations();
+        const convocations = new Set();
+        const deities = new Set();
+        this.items.forEach((it) => {
+            const itemData = it.system;
+            if (it.type === "skill" && itemData.type === "Magic") {
+                convocations.add(it.name.toLowerCase());
+            } else if (it.type === "skill" && itemData.type === "Ritual") {
+                deities.add(it.name.toLowerCase());
+            }
+        });
+        // A spell or invocation whose skill is missing or unassigned has no
+        // mastery level: `skillMissing` marks it unavailable rather than
+        // showing the minimum. Only a named skill that is not found warns.
+        this.items.forEach((it) => {
+            const itemData = it.system;
+            if (it.type !== "spell" && it.type !== "invocation") return;
+            const isSpell = it.type === "spell";
+            const skillName = isSpell ? itemData.convocation : itemData.deity;
+            const known = isSpell ? convocations : deities;
+            itemData.skillMissing = !skillName || !known.has(skillName.toLowerCase());
+            if (itemData.skillMissing && skillName) {
+                warnMissingReference(isSpell ? "convocation skill" : "ritual skill", skillName, {
+                    owner: this,
+                    source: it,
+                });
+            }
+        });
         this.items.forEach((it) => {
             const itemData = it.system;
             if (it.type === "skill" && itemData.type === "Magic") {
@@ -1060,9 +1115,16 @@ export class HarnMasterActor extends Actor {
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
                     const skillName = val[0];
-                    return Array.from(ownedItems).some(
+                    const found = Array.from(ownedItems).some(
                         (i) => i.name === skillName && (i.type === "skill" || i.type === "psionic"),
                     );
+                    if (!found) {
+                        warnMissingReference("skill for effect", skillName, {
+                            owner: this,
+                            source: e,
+                        });
+                    }
+                    return found;
                 } else {
                     return false;
                 }
@@ -1087,7 +1149,7 @@ export class HarnMasterActor extends Actor {
 
         // Apply all changes
         for (let change of changes) {
-            if (!change.item) continue; // THIS IS AN ERROR; Should generate an error
+            if (!change.item) continue;
             change.effect.apply(change.item, change);
             this.roundChange(change.item, change);
         }
@@ -1112,10 +1174,7 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    return utility.weaponEffectNamesItem(chg, this.items, [
-                        "weapongear",
-                        "missilegear",
-                    ]);
+                    return this._weaponEffectTargetExists(e, chg, ["weapongear", "missilegear"]);
                 }
 
                 return false;
@@ -1127,7 +1186,7 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    return utility.weaponEffectNamesItem(chg, this.items, ["weapongear"]);
+                    return this._weaponEffectTargetExists(e, chg, ["weapongear"]);
                 }
 
                 return false;
@@ -1166,10 +1225,26 @@ export class HarnMasterActor extends Actor {
 
         // Apply all changes
         for (let change of changes) {
-            if (!change.item) continue; // THIS IS AN ERROR; Should generate an error
+            if (!change.item) continue;
             change.effect.apply(change.item, change);
             this.roundChange(change.item, change);
         }
+    }
+
+    /**
+     * Whether an item-targeted weapon effect change names a weapon this actor
+     * owns. A change naming no such weapon is skipped with a warning.
+     *
+     * @param {ActiveEffect} effect The effect holding the change
+     * @param {{value: string}} chg The change, valued "<item name>:<magnitude>"
+     * @param {string[]} types Item types the change may target
+     * @returns {boolean}
+     */
+    _weaponEffectTargetExists(effect, chg, types) {
+        if (utility.weaponEffectNamesItem(chg, this.items, types)) return true;
+        const weaponName = utility.parseAEValue(String(chg.value ?? ""))[0];
+        warnMissingReference("weapon for effect", weaponName, { owner: this, source: effect });
+        return false;
     }
 
     roundChange(item, change) {
@@ -1319,7 +1394,7 @@ export class HarnMasterActor extends Actor {
         );
         if (!macro) {
             console.error(
-                `HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${actorData.system.macros.type}, command='${actorData.system.macros.command}'`,
+                `HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${actorData.macros.type}, command='${actorData.macros.command}'`,
             );
             return null;
         }

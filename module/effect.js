@@ -1,4 +1,5 @@
 //import { HM3ActiveEffect } from './hm3-active-effect.js';
+import { warnMissingReference } from "./missing-refs.js";
 
 /**
  * Manage Active Effect instances through the Actor Sheet via effect control buttons.
@@ -13,6 +14,14 @@ export async function onManageActiveEffect(event, owner, control) {
     const a = control ?? event.currentTarget;
     const li = a.closest("li");
     const effect = li.dataset.effectId ? owner.effects.get(li.dataset.effectId) : null;
+    if (!effect && a.dataset.action !== "create") {
+        warnMissingReference("active effect", li.dataset.effectId ?? "", {
+            owner,
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
     switch (a.dataset.action) {
         case "create":
             const dlgTemplate = "systems/hm3/templates/dialog/active-effect-start.html";

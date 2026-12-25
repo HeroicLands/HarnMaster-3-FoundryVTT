@@ -1567,7 +1567,13 @@
                         </div>
                         <div class="item-detail spell-convocation">{{system.convocation}}</div>
                         <div class="item-detail spell-level">{{system.level}}</div>
-                        <div class="item-detail spell-eml">{{system.effectiveMasteryLevel}}</div>
+                        <div class="item-detail spell-eml">
+                            {{#if system.skillMissing}}<span
+                                class="skill-missing"
+                                title="{{localize 'HM3.Actor.SkillMissing'}}"
+                                >&mdash;</span
+                            >{{else}}{{system.effectiveMasteryLevel}}{{/if}}
+                        </div>
                         <div class="item-detail spell-notes">{{system.notes}}</div>
                         <div class="item-controls-wide">
                             <a class="item-control item-dumpdesc" title="Post Spell Desc to Chat"
@@ -1625,7 +1631,13 @@
                         </div>
                         <div class="item-detail spell-convocation">{{system.deity}}</div>
                         <div class="item-detail spell-level">{{system.circle}}</div>
-                        <div class="item-detail spell-eml">{{system.effectiveMasteryLevel}}</div>
+                        <div class="item-detail spell-eml">
+                            {{#if system.skillMissing}}<span
+                                class="skill-missing"
+                                title="{{localize 'HM3.Actor.SkillMissing'}}"
+                                >&mdash;</span
+                            >{{else}}{{system.effectiveMasteryLevel}}{{/if}}
+                        </div>
                         <div class="item-detail spell-notes">{{system.notes}}</div>
                         <div class="item-controls-wide">
                             <a

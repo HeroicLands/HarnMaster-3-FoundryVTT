@@ -681,8 +681,10 @@ describe("esoteric edit controls", () => {
             const html = handlebars.compile(source("item", `${type}-sheet.html`))(context);
             expect(html).toContain(`data-document-uuid="${item.uuid}"`);
             expect(html).toContain("enriched:Level [[@level]]");
-            if (type === "spell") expect(context.convocations).toEqual(["A skill"]);
-            if (type === "invocation") expect(context.deities).toEqual(["A skill"]);
+            if (type === "spell")
+                expect(context.convocations).toEqual({ "": "Unassigned", "A skill": "A skill" });
+            if (type === "invocation")
+                expect(context.deities).toEqual({ "": "Unassigned", "A skill": "A skill" });
         });
     }
 

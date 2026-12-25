@@ -4,6 +4,7 @@ import { HarnMasterActor } from "./actor.js";
 import * as utility from "../utility.js";
 import * as macros from "../macros.js";
 import { onManageActiveEffect } from "../effect.js";
+import { replaceMissingImages, warnMissingReference } from "../missing-refs.js";
 import {
     currentFormData,
     finishRichTextReplacement,
@@ -518,7 +519,27 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
      */
     _clickHandlers() {
         const actor = this.actor;
-        const itemOf = (target) => actor.items.get(target.closest(".item")?.dataset.itemId);
+        /**
+         * The item a row control acts on. A row whose item no longer exists
+         * warns once, naming the row's item ID, and the control does nothing.
+         */
+        const itemOf = (target) => {
+            const itemId = target.closest(".item")?.dataset.itemId;
+            const item = itemId ? actor.items.get(itemId) : null;
+            if (!item) {
+                warnMissingReference("item", itemId ?? "", {
+                    owner: actor,
+                    notify: true,
+                    once: false,
+                });
+                return null;
+            }
+            return item;
+        };
+        const withItem = (target, act) => {
+            const item = itemOf(target);
+            return item ? act(item) : null;
+        };
         const fastForward = (ev) => ev.shiftKey || ev.altKey || ev.ctrlKey;
 
         /**
@@ -545,19 +566,23 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
 
         return {
             ".item-create": (ev, target) => this._onItemCreate(ev, target),
-            ".item-edit": (ev, target) => itemOf(target)?.sheet.render(true),
+            ".item-edit": (ev, target) => withItem(target, (item) => item.sheet.render(true)),
             ".item-delete": (ev, target) => this._onItemDelete(ev, target),
             ".item-dumpdesc": (ev, target) => this._onDumpEsotericDescription(ev, target),
             ".effect-control": (ev, target) => onManageActiveEffect(ev, this.document, target),
 
             ".skill-roll": (ev, target) =>
-                macros.skillRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) => macros.skillRoll(item.uuid, fastForward(ev), actor)),
             ".spell-roll": (ev, target) =>
-                macros.castSpellRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) => macros.castSpellRoll(item.uuid, fastForward(ev), actor)),
             ".invocation-roll": (ev, target) =>
-                macros.invokeRitualRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) =>
+                    macros.invokeRitualRoll(item.uuid, fastForward(ev), actor),
+                ),
             ".psionic-roll": (ev, target) =>
-                macros.usePsionicRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) =>
+                    macros.usePsionicRoll(item.uuid, fastForward(ev), actor),
+                ),
 
             ".ability-d6-roll": (ev, target) =>
                 macros.testAbilityD6Roll(target.dataset.ability, fastForward(ev), actor),
@@ -565,29 +590,41 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
                 macros.testAbilityD100Roll(target.dataset.ability, fastForward(ev), actor),
 
             ".weapon-damage-roll": (ev, target) =>
-                macros.weaponDamageRoll(itemOf(target)?.uuid, target.dataset.aspect, actor),
+                withItem(target, (item) =>
+                    macros.weaponDamageRoll(item.uuid, target.dataset.aspect, actor),
+                ),
             ".missile-damage-roll": (ev, target) =>
-                macros.missileDamageRoll(itemOf(target)?.uuid, target.dataset.range, actor),
+                withItem(target, (item) =>
+                    macros.missileDamageRoll(item.uuid, target.dataset.range, actor),
+                ),
 
             ".melee-weapon-attack": (ev, target) => {
+                const item = itemOf(target);
+                if (!item) return;
                 const token = attackToken();
-                if (token) macros.weaponAttack(itemOf(target)?.uuid, false, token);
+                if (token) macros.weaponAttack(item.uuid, false, token);
             },
             ".missile-weapon-attack": (ev, target) => {
+                const item = itemOf(target);
+                if (!item) return;
                 const token = attackToken();
-                if (token) macros.missileAttack(itemOf(target)?.uuid, false, token);
+                if (token) macros.missileAttack(item.uuid, false, token);
             },
 
             ".weapon-attack-roll": (ev, target) =>
-                macros.weaponAttackRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) =>
+                    macros.weaponAttackRoll(item.uuid, fastForward(ev), actor),
+                ),
             ".weapon-defend-roll": (ev, target) =>
-                macros.weaponDefendRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) =>
+                    macros.weaponDefendRoll(item.uuid, fastForward(ev), actor),
+                ),
             ".missile-attack-roll": (ev, target) =>
-                macros.missileAttackRoll(itemOf(target)?.uuid, actor),
+                withItem(target, (item) => macros.missileAttackRoll(item.uuid, actor)),
 
             ".injury-roll": () => macros.injuryRoll(actor),
             ".healing-roll": (ev, target) =>
-                macros.healingRoll(itemOf(target)?.uuid, fastForward(ev), actor),
+                withItem(target, (item) => macros.healingRoll(item.uuid, fastForward(ev), actor)),
             ".dodge-roll": (ev) => macros.dodgeRoll(fastForward(ev), actor),
             ".shock-roll": (ev) => macros.shockRoll(fastForward(ev), actor),
             ".stumble-roll": (ev) => macros.stumbleRoll(fastForward(ev), actor),
@@ -615,6 +652,10 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
     /** @override */
     async _onRender(context, options) {
         await super._onRender(context, options);
+        replaceMissingImages(this.element, {
+            owner: this.actor,
+            fallback: CONFIG.Actor.documentClass?.DEFAULT_ICON ?? "icons/svg/mystery-man.svg",
+        });
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;
@@ -938,7 +979,7 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
 
                     // Bring up edit dialog to complete creating item
                     const item = this.actor.items.get(result.id);
-                    item.sheet.render(true);
+                    item?.sheet.render(true);
 
                     return result;
                 },
@@ -953,8 +994,8 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
      */
     _onToggleCarry(event, target) {
         event.preventDefault();
-        const itemId = target.closest(".item").dataset.itemId;
-        const item = this.actor.items.get(itemId);
+        const item = this._ownedItemOf(target);
+        if (!item) return null;
 
         // Only process inventory ("gear") items, otherwise ignore
         if (item.type.endsWith("gear")) {
@@ -972,8 +1013,8 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
      */
     _onToggleEquip(event, target) {
         event.preventDefault();
-        const itemId = target.closest(".item").dataset.itemId;
-        const item = this.actor.items.get(itemId);
+        const item = this._ownedItemOf(target);
+        if (!item) return null;
 
         // Only process inventory ("gear") items, otherwise ignore
         if (item.type.endsWith("gear")) {
@@ -991,8 +1032,8 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
      */
     _onToggleImprove(event, target) {
         event.preventDefault();
-        const itemId = target.closest(".item").dataset.itemId;
-        const item = this.actor.items.get(itemId);
+        const item = this._ownedItemOf(target);
+        if (!item) return null;
 
         // Only process skills and psionics, otherwise ignore
         if (item.type === "skill" || item.type === "psionic") {
@@ -1006,17 +1047,42 @@ export class HarnMasterBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
         return null;
     }
 
+    /**
+     * The owned item a control's row names. A row whose item no longer exists,
+     * such as one left on screen after the item was deleted, warns and gives
+     * `undefined`.
+     * @param {HTMLElement} target The clicked control
+     * @returns {Item|undefined}
+     */
+    _ownedItemOf(target) {
+        const itemId = target.closest(".item")?.dataset.itemId;
+        const item = itemId ? this.actor.items.get(itemId) : undefined;
+        if (!item) {
+            warnMissingReference("item", itemId ?? "", {
+                owner: this.actor,
+                notify: true,
+                once: false,
+            });
+        }
+        return item;
+    }
+
     async _onMoreInfo(event, target) {
         event.preventDefault();
         const journalEntry = target.dataset.journalEntry;
 
-        const helpJournal = await game.packs
-            .find((p) => p.collection === `hm3.system-help`)
-            .getDocuments();
+        const helpPack = game.packs.get("hm3.system-help");
+        if (!helpPack) {
+            warnMissingReference("compendium pack", "hm3.system-help", {
+                notify: true,
+                once: false,
+            });
+            return null;
+        }
+        const helpJournal = await helpPack.getDocuments();
         const article = helpJournal.find((i) => i.name === journalEntry);
-        //const article = game.journal.getName(journalEntry);
         if (!article) {
-            console.error(`HM3 | Can't find journal entry with name "${journalEntry}".`);
+            warnMissingReference("help journal entry", journalEntry, { notify: true, once: false });
             return null;
         }
         article.sheet.render({ force: true });

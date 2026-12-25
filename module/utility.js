@@ -1,10 +1,33 @@
 import { HM3 } from "./config.js";
+import { warnMissingReference } from "./missing-refs.js";
 
 /**
  * Matches the parenthesised part of an item name that marks a skill
  * specialty, e.g. "Axe (Battle)". The first capture group is the specialty.
  */
 export const SPECIALTY_PATTERN = /\(([^)]+)\)/;
+
+/**
+ * The ability each skill base formula code reads, by code without its "@".
+ * A code whose ability the actor does not have makes the formula invalid.
+ */
+const SKILL_BASE_ABILITIES = {
+    str: "strength",
+    sta: "stamina",
+    dex: "dexterity",
+    agl: "agility",
+    int: "intelligence",
+    aur: "aura",
+    wil: "will",
+    eye: "eyesight",
+    hrg: "hearing",
+    sml: "smell",
+    voi: "voice",
+    cml: "comeliness",
+    mor: "morality",
+    end: "endurance",
+    spd: "speed",
+};
 
 /**
  * Determines whether the Skill Base Formula is valid. We perform that
@@ -82,86 +105,21 @@ export function calcSkillBase(item) {
 
                     if (actorData) {
                         const paramName = param.slice(1);
-                        switch (paramName) {
-                            case "str":
-                                sumBaseAbilities += actorData.abilities.strength.base;
-                                sumModifiedAbilities += actorData.abilities.strength.modified;
-                                break;
-
-                            case "sta":
-                                sumBaseAbilities += actorData.abilities.stamina.base;
-                                sumModifiedAbilities += actorData.abilities.stamina.modified;
-                                break;
-
-                            case "dex":
-                                sumBaseAbilities += actorData.abilities.dexterity.base;
-                                sumModifiedAbilities += actorData.abilities.dexterity.modified;
-                                break;
-
-                            case "agl":
-                                sumBaseAbilities += actorData.abilities.agility.base;
-                                sumModifiedAbilities += actorData.abilities.agility.modified;
-                                break;
-
-                            case "int":
-                                sumBaseAbilities += actorData.abilities.intelligence.base;
-                                sumModifiedAbilities += actorData.abilities.intelligence.modified;
-                                break;
-
-                            case "aur":
-                                sumBaseAbilities += actorData.abilities.aura.base;
-                                sumModifiedAbilities += actorData.abilities.aura.modified;
-                                break;
-
-                            case "wil":
-                                sumBaseAbilities += actorData.abilities.will.base;
-                                sumModifiedAbilities += actorData.abilities.will.modified;
-                                break;
-
-                            case "eye":
-                                sumBaseAbilities += actorData.abilities.eyesight.base;
-                                sumModifiedAbilities += actorData.abilities.eyesight.modified;
-                                break;
-
-                            case "hrg":
-                                sumBaseAbilities += actorData.abilities.hearing.base;
-                                sumModifiedAbilities += actorData.abilities.hearing.modified;
-                                break;
-
-                            case "sml":
-                                sumBaseAbilities += actorData.abilities.smell.base;
-                                sumModifiedAbilities += actorData.abilities.smell.modified;
-                                break;
-
-                            case "voi":
-                                sumBaseAbilities += actorData.abilities.voice.base;
-                                sumModifiedAbilities += actorData.abilities.voice.modified;
-                                break;
-
-                            case "cml":
-                                sumBaseAbilities += actorData.abilities.comeliness.base;
-                                sumModifiedAbilities += actorData.abilities.comeliness.modified;
-                                break;
-
-                            case "mor":
-                                sumBaseAbilities += actorData.abilities.morality.base;
-                                sumModifiedAbilities += actorData.abilities.morality.modified;
-                                break;
-
-                            case "end":
-                                sumBaseAbilities += actorData.abilities.endurance.base;
-                                sumModifiedAbilities += actorData.abilities.endurance.modified;
-                                break;
-
-                            case "spd":
-                                sumBaseAbilities += actorData.abilities.speed.base;
-                                sumModifiedAbilities += actorData.abilities.speed.modified;
-                                break;
-
-                            default:
-                                sb.isFormulaValid = false;
-                                return;
+                        if (!Object.hasOwn(SKILL_BASE_ABILITIES, paramName)) {
+                            sb.isFormulaValid = false;
+                            return;
                         }
+                        const ability = actorData.abilities?.[SKILL_BASE_ABILITIES[paramName]];
+                        if (!ability) {
+                            warnMissingReference("ability", param, {
+                                owner: item.actor ?? null,
+                                source: item,
+                            });
+                            sb.isFormulaValid = false;
+                            return;
+                        }
+                        sumBaseAbilities += ability.base;
+                        sumModifiedAbilities += ability.modified;
                     }
 
                     numAbilities++;
@@ -523,9 +481,24 @@ export function executeMacroScript(macro, { actor, token, rollResult, rollData, 
         if (!token) {
             speaker = ChatMessage.getSpeaker();
             actor = game.actors.get(speaker.actor);
+            if (!actor) {
+                warnMissingReference(`actor for macro ${macro.name}`, speaker.actor ?? "", {
+                    notify: true,
+                    once: false,
+                });
+                return null;
+            }
             token = actor.isToken ? actor.token : null;
         } else {
             actor = token.actor;
+            if (!actor) {
+                warnMissingReference(
+                    `actor for macro ${macro.name}`,
+                    token.document?.actorId ?? token.name ?? "",
+                    { notify: true, once: false },
+                );
+                return null;
+            }
             speaker = ChatMessage.getSpeaker({ token: token.document });
         }
     }

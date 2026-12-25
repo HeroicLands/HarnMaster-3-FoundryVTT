@@ -1,6 +1,7 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import { weaponAspects } from "./dice-logic.js";
 import { showDice3d } from "./dice-so-nice.js";
+import { warnMissingReference } from "./missing-refs.js";
 import {
     aimModifier,
     dodgeModifiedEml,
@@ -112,14 +113,34 @@ export async function missileAttack(attackToken, defendToken, missileItem) {
         missileItem = dialogResult.weapon;
     }
 
+    // The missile can be deleted while the dialog is open. Read an owned
+    // missile again from the actor that holds it, and stop before posting if
+    // it is gone.
+    const missileOwner = missileItem.parent ?? null;
+    const currentMissile =
+        missileOwner ? (missileOwner.items?.get(missileItem.id) ?? null) : missileItem;
+    if (!currentMissile) {
+        warnMissingReference("missile", missileItem.uuid ?? missileItem.id, {
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
+
     if (game.settings.get("hm3", "missileTracking") && attackToken.actor) {
-        if (missileItem.system.quantity <= 0) {
-            ui.notifications.warn(`No more ${missileItem.name} left, attack denied.`);
+        if (currentMissile.system.quantity <= 0) {
+            ui.notifications.warn(`No more ${currentMissile.name} left, attack denied.`);
+            return null;
+        }
+        // Only the attacker's own ammunition is used up.
+        if (!missileOwner || missileOwner.uuid !== attackToken.actor.uuid) {
+            ui.notifications.warn(
+                `${currentMissile.name} does not belong to ${attackToken.name}, attack denied.`,
+            );
             return null;
         }
 
-        const item = attackToken.actor.items.get(missileItem.id);
-        item.update({ "system.quantity": missileItem.system.quantity - 1 });
+        currentMissile.update({ "system.quantity": currentMissile.system.quantity - 1 });
     }
 
     const effAML =
@@ -1418,6 +1439,11 @@ function calcWeaponAspect(weapon) {
 }
 
 /**
+ * Matches a string that is a document UUID rather than an item name.
+ */
+const DOCUMENT_UUID = /^(?:Actor|Item|Scene|Compendium)\.\S+/;
+
+/**
  * Finds an Item by name or UUID. If name is provided, searches within the specified actor.
  *
  * @param {*} itemName Either an Item or a string formatted as a UUID
@@ -1431,6 +1457,11 @@ export async function getItem(itemName, type, actor) {
     }
 
     let item = await fromUuid(itemName);
+
+    if (!item && DOCUMENT_UUID.test(itemName)) {
+        warnMissingReference(type, itemName, { notify: true, once: false });
+        return null;
+    }
 
     if (!item) {
         if (!actor || typeof actor !== "object") {

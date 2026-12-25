@@ -164,6 +164,27 @@ describe("missile attack range defaults", () => {
         expect(warn).toHaveBeenCalledWith("No more Bow left, attack denied.");
     });
 
+    it("stops before posting when the missile is deleted while the dialog is open", async () => {
+        const warn = vi.fn();
+        const owner = { uuid: "Actor.a1", type: "character", items: new Map() };
+        const arrows = { ...bow, id: "m1", uuid: "Actor.a1.Item.m1", parent: owner };
+        const prompt = vi.fn(async () => ({ weapon: arrows }));
+        const renderTemplate = vi.fn(async () => "<form></form>");
+        vi.stubGlobal("ui", { notifications: { warn } });
+        vi.stubGlobal("ChatMessage", { getSpeaker: () => ({}) });
+        vi.stubGlobal("canvas", { scene: { grid: { units: "ft" }, getFlag: () => true } });
+        vi.stubGlobal("game", { settings: { get: () => true } });
+        vi.stubGlobal("foundry", {
+            applications: { handlebars: { renderTemplate }, api: { DialogV2: { prompt } } },
+        });
+        await expect(
+            missileAttack({ ...attack, actor: owner }, defend, arrows),
+        ).resolves.toBeNull();
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain("Actor.a1.Item.m1");
+        expect(renderTemplate).toHaveBeenCalledTimes(1);
+    });
+
     it("uses short range for a measured zero distance", async () => {
         const dialog = await dialogFor({ totm: false });
         expect(dialog.distance).toBe(0);

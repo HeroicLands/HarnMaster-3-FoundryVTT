@@ -2,6 +2,11 @@ import { onManageActiveEffect } from "../effect.js";
 import * as utility from "../utility.js";
 import { descriptionPageUuid } from "../description-page.js";
 import {
+    choicesKeepingMissing,
+    replaceMissingImages,
+    warnMissingReference,
+} from "../missing-refs.js";
+import {
     currentFormData,
     finishRichTextReplacement,
     prepareRichTextReplacement,
@@ -114,6 +119,23 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
             });
         }
 
+        // The select shows the stored container ID, not the prepared value:
+        // gear whose container is missing is listed on-person, and saving
+        // that fallback would lose the stored ID.
+        data.containerSelected = this.item._source?.system?.container ?? this.item.system.container;
+        if (
+            this.actor &&
+            this.item.type !== "containergear" &&
+            data.containerSelected &&
+            !Object.values(data.containers).includes(data.containerSelected)
+        ) {
+            data.containers[`${data.containerSelected} (missing)`] = data.containerSelected;
+            warnMissingReference("container", data.containerSelected, {
+                owner: this.actor,
+                source: this.item,
+            });
+        }
+
         // Fill appropriate lists for individual item sheets
         if (this.item.type === "spell") {
             // Spells need a list of convocations
@@ -126,6 +148,19 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
                     }
                 });
             }
+            if (data.hasMagicSkills) {
+                data.convocations = choicesKeepingMissing(
+                    data.convocations,
+                    this.item.system.convocation,
+                    {
+                        kind: "convocation skill",
+                        blankLabel: "Unassigned",
+                        owner: this.actor,
+                        source: this.item,
+                        ignoreCase: true,
+                    },
+                );
+            }
         } else if (this.item.type === "invocation") {
             // Invocations need a list of deities
             data.deities = [];
@@ -135,6 +170,15 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
                         data.deities.push(it.name);
                         data.hasRitualSkills = true;
                     }
+                });
+            }
+            if (data.hasRitualSkills) {
+                data.deities = choicesKeepingMissing(data.deities, this.item.system.deity, {
+                    kind: "ritual skill",
+                    blankLabel: "Unassigned",
+                    owner: this.actor,
+                    source: this.item,
+                    ignoreCase: true,
                 });
             }
         } else if (this.item.type === "weapongear" || this.item.type === "missilegear") {
@@ -164,6 +208,13 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
                         }
                     }
                 });
+            }
+            if (data.hasCombatSkills) {
+                data.combatSkills = choicesKeepingMissing(
+                    data.combatSkills,
+                    this.item.system.assocSkill,
+                    { kind: "combat skill", owner: this.actor, source: this.item },
+                );
             }
         }
 
@@ -217,6 +268,9 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         } catch (err) {
             page = null;
         }
+        if (!page) {
+            warnMissingReference("journal page", uuid, { owner: this.item });
+        }
 
         if (page?.testUserPermission(game.user, "OBSERVER") && page.text?.content) {
             return {
@@ -247,6 +301,10 @@ export class HarnMasterItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
      */
     async _onRender(context, options) {
         await super._onRender(context, options);
+        replaceMissingImages(this.element, {
+            owner: this.item,
+            fallback: CONFIG.Item.documentClass?.DEFAULT_ICON ?? "icons/svg/item-bag.svg",
+        });
 
         // Everything below here is only needed if the sheet is editable
         if (!this.isEditable) return;

@@ -3,6 +3,7 @@ import * as combat from "./combat.js";
 import { outnumberedModifier } from "./combat-logic.js";
 import * as utility from "./utility.js";
 import { HM3 } from "./config.js";
+import { warnMissingReference } from "./missing-refs.js";
 
 /**
  * Create a script macro from an Item drop.
@@ -19,7 +20,11 @@ export function createHM3Macro(data, slot) {
 
 async function handleItemMacro(data, slot) {
     const item = await fromUuid(data.uuid);
-    if (!item?.system) {
+    if (!item) {
+        warnMissingReference("item", data.uuid ?? "", { notify: true, once: false });
+        return null;
+    }
+    if (!item.system) {
         ui.notifications.warn("No macro exists for that type of object.");
         return null;
     }
@@ -86,7 +91,8 @@ async function applyMacro(name, command, slot, img, flags) {
 function askWeaponMacro(weaponUuid, slot, img) {
     const item = fromUuidSync(weaponUuid);
     if (!item) {
-        ui.notifications.warn(`No weapon with Uuid ${weaponUuid}`);
+        warnMissingReference("weapon", weaponUuid, { notify: true, once: false });
+        return null;
     }
 
     const dlghtml = "<p>Select the type of weapon macro to create:</p>";
@@ -203,29 +209,32 @@ function askMissileMacro(name, slot, img, actorSuffix = "", actorName = "") {
     });
 }
 
+/**
+ * Resolve the item a roll uses and the actor that rolls it.
+ *
+ * @param {string} itemName The item's UUID, or its name on `myActor`
+ * @param {Actor|null} myActor The actor to search by name
+ * @param {string} type The item type the roll needs
+ * @returns {Promise<{actor: Actor, item: Item, speaker: object} | null>} `null`, after a
+ *   warning, when the item or the actor cannot be resolved.
+ */
 async function getItemAndActor(itemName, myActor, type) {
-    let result = { actor: myActor, item: null, speaker: ChatMessage.getSpeaker() };
-    if (itemName) {
-        result.item = await combat.getItem(itemName, type, myActor);
-        myActor = result.item.actor || myActor;
+    const named = await resolveActorArgument(myActor);
+    if (!named) return null;
+    let result = { actor: named.actor, item: null, speaker: ChatMessage.getSpeaker() };
+    // combat.getItem warns about an item it cannot find.
+    result.item = await combat.getItem(itemName, type, named.actor);
+    if (!result.item) return null;
 
-        if (result.item?.type !== type) {
-            if (result.item) {
-                ui.notifications.warn(
-                    `Ignoring ${HM3.ITEM_TYPE_LABEL[type].singular} test because ${result.item.name} is not a ${HM3.ITEM_TYPE_LABEL[type].singular}`,
-                );
-            } else {
-                ui.notifications.warn(
-                    `Ignoring ${HM3.ITEM_TYPE_LABEL[type].singular} test because no ${HM3.ITEM_TYPE_LABEL[type].singular} found for '${itemName}'`,
-                );
-            }
-            return null;
-        }
+    if (result.item.type !== type) {
+        ui.notifications.warn(
+            `Ignoring ${HM3.ITEM_TYPE_LABEL[type].singular} test because ${result.item.name} is not a ${HM3.ITEM_TYPE_LABEL[type].singular}`,
+        );
+        return null;
     }
 
     result = getActor(result);
     if (!result) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -233,7 +242,9 @@ async function getItemAndActor(itemName, myActor, type) {
 }
 
 export async function skillRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "skill");
+    const found = await getItemAndActor(itemName, myActor, "skill");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const stdRollData = {
         type: `skill-${item.name}`,
@@ -272,7 +283,13 @@ export async function skillRoll(itemName, noDialog = false, myActor = null) {
 }
 
 export async function castSpellRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "spell");
+    const found = await getItemAndActor(itemName, myActor, "spell");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
+    if (item.system.skillMissing) {
+        warnUnavailableSkill(item, item.system.convocation, "convocation skill", actor);
+        return null;
+    }
 
     const stdRollData = {
         type: `spell-${item.name}`,
@@ -314,7 +331,13 @@ export async function castSpellRoll(itemName, noDialog = false, myActor = null) 
 }
 
 export async function invokeRitualRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "invocation");
+    const found = await getItemAndActor(itemName, myActor, "invocation");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
+    if (item.system.skillMissing) {
+        warnUnavailableSkill(item, item.system.deity, "ritual skill", actor);
+        return null;
+    }
 
     const stdRollData = {
         type: `invocation-${item.name}`,
@@ -356,7 +379,9 @@ export async function invokeRitualRoll(itemName, noDialog = false, myActor = nul
 }
 
 export async function usePsionicRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "psionic");
+    const found = await getItemAndActor(itemName, myActor, "psionic");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const stdRollData = {
         type: `psionic-${item.name}`,
@@ -399,7 +424,6 @@ export async function usePsionicRoll(itemName, noDialog = false, myActor = null)
 export async function testAbilityD6Roll(ability, noDialog = false, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -407,11 +431,18 @@ export async function testAbilityD6Roll(ability, noDialog = false, myActor = nul
     // `game.model`, the template.json registry, which is empty now that the
     // system declares data models instead.
     if (!actorInfo.actor.system.abilities) {
-        ui.notifications.warn(`${actorInfo.name} does not have ability scores.`);
+        ui.notifications.warn(`${actorInfo.actor.name} does not have ability scores.`);
         return null;
     }
     const abilities = Object.keys(actorInfo.actor.system.abilities);
-    if (!ability || !abilities.includes(ability)) return null;
+    if (!ability || !abilities.includes(ability)) {
+        warnMissingReference("ability", ability ?? "", {
+            owner: actorInfo.actor,
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
 
     const stdRollData = {
         type: `${ability}-d6`,
@@ -449,7 +480,6 @@ export async function testAbilityD100Roll(
 ) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -461,7 +491,14 @@ export async function testAbilityD100Roll(
         return null;
     }
     const abilities = Object.keys(actorInfo.actor.system.abilities);
-    if (!ability || !abilities.includes(ability)) return null;
+    if (!ability || !abilities.includes(ability)) {
+        warnMissingReference("ability", ability ?? "", {
+            owner: actorInfo.actor,
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
 
     const stdRollData = {
         type: `${ability}-d100`,
@@ -498,7 +535,9 @@ export async function weaponDamageRoll(itemName, aspect = null, myActor = null) 
         }
     }
 
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "weapongear");
+    const found = await getItemAndActor(itemName, myActor, "weapongear");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const rollData = {
         notesData: {
@@ -533,7 +572,6 @@ export async function weaponDamageRoll(itemName, aspect = null, myActor = null) 
 }
 
 export async function missileDamageRoll(itemName, range = null, myActor = null) {
-    myActor &&= myActor instanceof Actor ? myActor : await fromUuid(myActor);
     if (range) {
         if (!HM3.allowedRanges.includes(range)) {
             ui.notifications.warn(`Invalid range requested on damage roll: ${range}`);
@@ -541,7 +579,9 @@ export async function missileDamageRoll(itemName, range = null, myActor = null) 
         }
     }
 
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "missilegear");
+    const found = await getItemAndActor(itemName, myActor, "missilegear");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const rollData = {
         notesData: {
@@ -581,7 +621,9 @@ export async function missileDamageRoll(itemName, range = null, myActor = null) 
 }
 
 export async function weaponAttackRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "weapongear");
+    const found = await getItemAndActor(itemName, myActor, "weapongear");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const stdRollData = {
         label: `${item.name} Attack`,
@@ -621,7 +663,9 @@ export async function weaponAttackRoll(itemName, noDialog = false, myActor = nul
 }
 
 export async function weaponDefendRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "weapongear");
+    const found = await getItemAndActor(itemName, myActor, "weapongear");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const outnumberedMod = outnumberedModifier(actor.system?.eph?.outnumbered);
 
@@ -663,7 +707,9 @@ export async function weaponDefendRoll(itemName, noDialog = false, myActor = nul
 }
 
 export async function missileAttackRoll(itemName, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "missilegear");
+    const found = await getItemAndActor(itemName, myActor, "missilegear");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const rollData = {
         notesData: {
@@ -704,7 +750,6 @@ export async function missileAttackRoll(itemName, myActor = null) {
 export async function injuryRoll(myActor = null, rollData = {}) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -726,7 +771,9 @@ export async function injuryRoll(myActor = null, rollData = {}) {
 }
 
 export async function healingRoll(itemName, noDialog = false, myActor = null) {
-    const { actor, item, speaker } = await getItemAndActor(itemName, myActor, "injury");
+    const found = await getItemAndActor(itemName, myActor, "injury");
+    if (!found) return null;
+    const { actor, item, speaker } = found;
 
     const stdRollData = {
         type: "healing",
@@ -766,7 +813,6 @@ export async function healingRoll(itemName, noDialog = false, myActor = null) {
 export async function dodgeRoll(noDialog = false, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -799,7 +845,6 @@ export async function dodgeRoll(noDialog = false, myActor = null) {
 export async function shockRoll(noDialog = false, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -836,7 +881,6 @@ export async function shockRoll(noDialog = false, myActor = null) {
 export async function stumbleRoll(noDialog = false, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -871,7 +915,6 @@ export async function stumbleRoll(noDialog = false, myActor = null) {
 export async function fumbleRoll(noDialog = false, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -906,7 +949,6 @@ export async function fumbleRoll(noDialog = false, myActor = null) {
 export async function genericDamageRoll(myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -937,7 +979,6 @@ export async function genericDamageRoll(myActor = null) {
 export async function changeFatigue(newValue, myActor = null) {
     const actorInfo = getActor({ actor: myActor, item: null, speaker: ChatMessage.getSpeaker() });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
         return null;
     }
 
@@ -962,27 +1003,16 @@ export async function changeFatigue(newValue, myActor = null) {
 }
 
 export async function changeMissileQuanity(missileName, newValue, myActor = null) {
-    myActor &&= myActor instanceof Actor ? myActor : await fromUuid(myActor);
-    const missile = await combat.getItem(missileName, "missilegear", myActor);
-    const actorParam = { actor: myActor, item: null, speaker: ChatMessage.getSpeaker() };
+    const named = await resolveActorArgument(myActor);
+    if (!named) return null;
+    const missile = await combat.getItem(missileName, "missilegear", named.actor);
+    // combat.getItem warns about a missile it cannot find.
+    if (!missile) return null;
+    if (!isActionTarget(missile, "missilegear", named.actor, missileName)) return null;
 
-    if (missile?.type === "missilegear") {
-        if (missile.parent) {
-            actorParam.actor = missile.parent;
-            actorParam.speaker = ChatMessage.getSpeaker({ actor: missile.parent });
-        }
-    }
-
-    const actorInfo = getActor(result, myActor);
+    // getActor checks that the user owns the actor holding the missile.
+    const actorInfo = getActor({ actor: null, item: missile, speaker: null });
     if (!actorInfo) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
-        return null;
-    }
-
-    if (!missile) {
-        ui.notifications.warn(
-            `${missileName} could not be found in the list of missiles for ${actorInfo.actor.name}.`,
-        );
         return null;
     }
 
@@ -998,38 +1028,24 @@ export async function changeMissileQuanity(missileName, newValue, myActor = null
     }
 
     if (typeof updateData["system.quantity"] !== "undefined") {
-        const item = actorInfo.actor.items.get(missile.id);
-        await item.update(updateData);
+        await missile.update(updateData);
     }
     return true;
 }
 
 export async function setSkillDevelopmentFlag(skillName, myActor = null) {
-    myActor &&= myActor instanceof Actor ? myActor : await fromUuid(myActor);
-    const skill = await combat.getItem(skillName, "skill", myActor);
-    let speaker =
-        myActor instanceof Actor ?
-            ChatMessage.getSpeaker({ actor: myActor })
-        :   ChatMessage.getSpeaker();
+    const named = await resolveActorArgument(myActor);
+    if (!named) return null;
+    const skill = await combat.getItem(skillName, "skill", named.actor);
+    // combat.getItem warns about a skill it cannot find.
+    if (!skill) return null;
+    if (!isActionTarget(skill, "skill", named.actor, skillName)) return null;
 
-    if (skill?.type === "skill") {
-        if (skill.parent) {
-            speaker = ChatMessage.getSpeaker({ actor: skill.parent });
-        }
-    }
-
-    const actor = getActor(result, myActor);
-    if (!actor) {
-        ui.notifications.warn(`No actor for this action could be determined.`);
+    const actorInfo = getActor({ actor: null, item: skill, speaker: null });
+    if (!actorInfo) {
         return null;
     }
-
-    if (!skill) {
-        ui.notifications.warn(
-            `${skillName} could not be found in the list of skills for ${actor.name}.`,
-        );
-        return null;
-    }
+    const actor = actorInfo.actor;
 
     if (!actor.isOwner) {
         ui.notifications.warn(
@@ -1064,7 +1080,9 @@ export async function weaponAttack(
 
     let weapon = null;
     if (itemName) {
+        // combat.getItem warns about a weapon it cannot find.
         weapon = await combat.getItem(itemName, "weapongear", combatant.actor);
+        if (!weapon) return null;
     }
 
     const hooksOk = Hooks.call("hm3.preMeleeAttack", combatant, targetToken, weapon);
@@ -1090,7 +1108,9 @@ export async function missileAttack(
 
     let missile = null;
     if (itemName) {
+        // combat.getItem warns about a missile it cannot find.
         missile = await combat.getItem(itemName, "missilegear", combatant.actor);
+        if (!missile) return null;
     }
 
     const hooksOk = Hooks.call("hm3.preMissileAttack", combatant, targetToken, missile);
@@ -1413,6 +1433,20 @@ function getTokenInCombat(token = null, forceAllow = false) {
     }
 
     const combatant = game.combat.combatant;
+    if (!combatant?.token) {
+        warnMissingReference("token for the current combatant", combatant?.tokenId ?? "", {
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
+    if (!combatant.actor) {
+        warnMissingReference(`actor for ${combatant.token.name}`, combatant.actorId ?? "", {
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
 
     if (token && token.id !== combatant.token.id) {
         ui.notifications.warn(`${token.name} cannot perform that action at this time.`);
@@ -1425,6 +1459,13 @@ function getTokenInCombat(token = null, forceAllow = false) {
     }
 
     token = canvas.tokens.get(combatant.token.id);
+    if (!token) {
+        warnMissingReference("token on the canvas", combatant.token.name, {
+            notify: true,
+            once: false,
+        });
+        return null;
+    }
     return { token: token, actor: combatant.actor };
 }
 
@@ -1470,6 +1511,82 @@ function getUserTargetedToken(combatant) {
     return targetToken;
 }
 
+/**
+ * Warn that a spell or invocation cannot be used because its skill is missing
+ * or not assigned.
+ *
+ * @param {Item} item The spell or invocation
+ * @param {string} skillName The convocation or deity the item names
+ * @param {string} kind "convocation skill" or "ritual skill"
+ * @param {Actor} actor The actor using the item
+ */
+function warnUnavailableSkill(item, skillName, kind, actor) {
+    if (!skillName) {
+        ui.notifications.warn(`${item.name} has no ${kind} assigned, so it cannot be used.`);
+        return;
+    }
+    warnMissingReference(kind, skillName, {
+        owner: actor,
+        source: item,
+        notify: true,
+        once: false,
+    });
+}
+
+/**
+ * Resolve an actor argument that a macro passes as an Actor or as a UUID.
+ *
+ * @param {Actor|string|null} myActor
+ * @returns {Promise<{actor: Actor|null} | null>} `null`, after one warning naming
+ *   the UUID, when a UUID was given and does not resolve.
+ */
+async function resolveActorArgument(myActor) {
+    if (!myActor || myActor instanceof Actor) return { actor: myActor ?? null };
+    const actor = await fromUuid(myActor);
+    if (!actor) {
+        warnMissingReference("actor", myActor, { notify: true, once: false });
+        return null;
+    }
+    return { actor };
+}
+
+/**
+ * Whether an item that an action changes is of the expected type and belongs
+ * to the expected actor. An item found by UUID can belong to any actor, so the
+ * action checks the item itself before it writes. Warns once when it does not.
+ *
+ * @param {Item} item The item the action changes
+ * @param {string} type The item type the action needs
+ * @param {Actor|null} actor The actor the macro named, if any
+ * @param {string} reference The name or UUID the macro gave for the item
+ * @returns {boolean}
+ */
+function isActionTarget(item, type, actor, reference) {
+    const label = HM3.ITEM_TYPE_LABEL[type]?.singular ?? type;
+    if (item.type !== type) {
+        ui.notifications.warn(`${item.name} is not a ${label}; nothing is changed.`);
+        return false;
+    }
+    if (!item.actor) {
+        warnMissingReference(`actor holding the ${label}`, reference, {
+            notify: true,
+            once: false,
+        });
+        return false;
+    }
+    if (actor && item.actor.uuid !== actor.uuid) {
+        ui.notifications.warn(`${item.name} does not belong to ${actor.name}; nothing is changed.`);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Resolve the actor an action uses and the speaker for its chat message.
+ *
+ * Every path that returns `null` writes one warning first, so a caller only
+ * returns.
+ */
 function getActor({ item, actor, speaker } = {}) {
     const result = { item, actor, speaker };
     if (item?.actor) {
@@ -1483,18 +1600,40 @@ function getActor({ item, actor, speaker } = {}) {
             if (!result.actor) {
                 // If actor was null, lets try to figure it out from the Speaker
                 result.speaker = ChatMessage.getSpeaker();
-                if (result.speaker?.token) {
-                    const token = canvas.tokens.get(result.speaker.token);
-                    result.actor = token.actor;
-                } else {
-                    result.actor = result.speaker?.actor;
+                const tokenId = result.speaker?.token;
+                const actorId = result.speaker?.actor;
+                if (tokenId) {
+                    // A speaking token acts for its own actor, never the base actor.
+                    const scene = game.scenes?.get(result.speaker.scene);
+                    result.actor = scene?.tokens?.get(tokenId)?.actor ?? null;
+                    if (!result.actor) {
+                        warnMissingReference("speaking token", tokenId, {
+                            notify: true,
+                            once: false,
+                        });
+                        return null;
+                    }
+                } else if (actorId) {
+                    result.actor = game.actors.get(actorId) ?? null;
+                    if (!result.actor) {
+                        warnMissingReference("speaking actor", actorId, {
+                            notify: true,
+                            once: false,
+                        });
+                        return null;
+                    }
                 }
                 if (!result.actor) {
                     ui.notifications.warn(`No actor selected, roll ignored.`);
                     return null;
                 }
             } else {
-                result.actor = fromUuidSync(result.actor);
+                const actorUuid = result.actor;
+                result.actor = fromUuidSync(actorUuid);
+                if (!result.actor) {
+                    warnMissingReference("actor", actorUuid, { notify: true, once: false });
+                    return null;
+                }
                 result.speaker = ChatMessage.getSpeaker({ actor: result.actor });
             }
 
