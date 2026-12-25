@@ -153,7 +153,7 @@ The project spans several repositories in the `HeroicLands` organization, and
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `HarnMaster-3-FoundryVTT`         | **This repository** — the `hm3` system: code, templates, styles, its packs |
 | `Song-of-Heroic-Lands-FoundryVTT` | The `sohl` system — a separate game system, not a version of this one      |
-| `sohl-kethira-basic`              | The `kethira` package — Hârn content for `sohl`, not for `hm3`             |
+| `hl-harn`                         | The `harn` package — Hârn content for the `sohl` and `hm3` systems         |
 | `package-build`                   | The shared build toolchain this repository consumes                        |
 | `heroiclands-site`                | heroiclands.org — its content, hosting, and CDN                            |
 
