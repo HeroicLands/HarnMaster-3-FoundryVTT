@@ -22,6 +22,6 @@ jobs:
         runs-on: light
         steps:
             # Needs no checkout: the subjects are the pull request, not the tree.
-            - uses: HeroicLands/.github/actions/no-attribution@f0b4919bba1abe59bfca280bca1405f5634ee36e # main
+            - uses: HeroicLands/.github/actions/no-attribution@c2d4de80d1b8946bba35dbece1f3fc94c5e59fa6 # main
               with:
                   token: ${{ github.token }}
