@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: GitHub snapshot
+
+# Publishes each release to the GitHub repository of the same name as one
+# snapshot commit, `Release v<version>`, instead of the forge's history. A
+# release tag pushed to the forge starts a run in `release` mode. A run by hand
+# with `mode: backfill` rebuilds the whole chain once the push mirror is off.
+# `docs/github-snapshot.md` in `HeroicLands/.github` describes the job.
+
+on:
+    push:
+        tags: ["v*"]
+    workflow_dispatch:
+        inputs:
+            mode:
+                description: release, daily or backfill
+                required: true
+                default: release
+            tag:
+                description: The release tag in release mode
+                required: false
+                default: ""
+            force:
+                description: Force the backfill's push to GitHub
+                type: boolean
+                default: false
+            delete-other-refs:
+                description: Delete the other GitHub refs the backfill lists
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    snapshot:
+        uses: HeroicLands/.github/.gitea/workflows/github-snapshot.yml@c2d4de80d1b8946bba35dbece1f3fc94c5e59fa6 # main
+        with:
+            mode: ${{ inputs.mode || 'release' }}
+            tag: ${{ inputs.tag || '' }}
+            force: ${{ inputs.force || false }}
+            delete-other-refs: ${{ inputs.delete-other-refs || false }}
+        # By name, never `secrets: inherit`.
+        secrets:
+            GH_PUSH_TOKEN: ${{ secrets.GH_PUSH_TOKEN }}
+            RELEASE_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
