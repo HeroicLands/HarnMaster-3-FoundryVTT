@@ -1,7 +1,9 @@
 /*
- * Copyright (c) 2026 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+ * This file is part of HeroicLands.
+ * Copyright (c) 2026-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
+
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";

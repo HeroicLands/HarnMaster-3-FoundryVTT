@@ -1,4 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2026-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

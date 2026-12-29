@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2024-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { DiceHM3 } from "./dice-hm3.js";
 import { weaponAspects } from "./dice-logic.js";
 import { showDice3d } from "./dice-so-nice.js";

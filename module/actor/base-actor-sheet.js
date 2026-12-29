@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2024-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { HarnMasterActor } from "./actor.js";
 //import { ImportArmorGear } from "../import-armor.js";
 //import { ImportFFF } from "../import-char.js";
