@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100;" xml:space="preserve"><path d="M45.87,31.45L27.25,48.17c-0.59,0.53-0.92,1.27-0.92,2.05c0,0.78,0.34,1.52,0.93,2.04l18.52,16.51l-18.52,16.4  c-1.18,1.04-1.26,2.81-0.17,3.95c0.57,0.6,1.35,0.9,2.14,0.9c0.7,0,1.41-0.24,1.97-0.74l18.86-16.7l18.88,16.83  c0.56,0.5,1.27,0.74,1.97,0.74c0.78,0,1.56-0.3,2.13-0.89c1.09-1.13,1.02-2.9-0.16-3.95L54.34,68.78l18.97-16.8  c0.6-0.53,0.94-1.28,0.94-2.06c0-0.78-0.35-1.53-0.95-2.06L54.44,31.39l18.45-16.57c1.17-1.05,1.24-2.82,0.14-3.95  c-1.09-1.13-2.93-1.19-4.11-0.14l-18.8,16.89L30.6,10.57c-1.19-1.04-3.02-0.95-4.1,0.19c-1.08,1.14-0.99,2.91,0.2,3.95L45.87,31.45z   M50.18,35.22l16.86,14.73L50.07,64.97L33.5,50.2L50.18,35.22z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="runecraft-title">
+  <title id="runecraft-title">Runecraft</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Runecraft</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Runecraft</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>An upright standing stone with a rune of a single stave and two rising branches carved into it.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;runecraft&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M23.6 9.62A3.01 3.01 0 0 1 25.58 7.48L27.17 6.96L30.38 6.07L33.63 5.34L36.91 4.75L40.21 4.33L43.53 4.06L46.86 3.95L50.19 4L53.52 4.21L56.83 4.58L60.12 5.1L63.38 5.77L66.61 6.6L69.79 7.59L72.92 8.72L74.46 9.36A3.33 3.33 0 0 1 76.41 11.61L77.3 15.13L78.49 20.29L79.55 25.48L80.48 30.69L81.3 35.92L81.99 41.17L82.55 46.44L82.99 51.72L83.3 57L83.49 62.29L83.56 67.59L83.5 72.88L83.31 78.17L83 83.46L82.56 88.74L82.28 91.37A2.94 2.94 0 0 1 79.35 94L20.71 94A3.01 3.01 0 0 1 17.72 91.31L17.44 88.61L17 83.21L16.69 77.8L16.5 72.38L16.44 66.97L16.51 61.55L16.7 56.13L17.01 50.72L17.45 45.32L18.01 39.93L18.7 34.56L19.52 29.2L20.45 23.86L21.51 18.55L22.7 13.26L23.6 9.62ZM39.5 82L44.5 82A1.5 1.5 0 0 0 46 80.5L46 58.76A1.5 1.5 0 0 1 46.61 57.55L63.81 44.88A1.5 1.5 0 0 0 64.14 42.8L60.87 38.22A1.5 1.5 0 0 0 58.78 37.87L48.37 45.31A1.5 1.5 0 0 1 46 44.09L46 40.76A1.5 1.5 0 0 1 46.61 39.55L63.81 26.88A1.5 1.5 0 0 0 64.14 24.8L60.87 20.22A1.5 1.5 0 0 0 58.78 19.87L48.37 27.31A1.5 1.5 0 0 1 46 26.09L46 21.5A1.5 1.5 0 0 0 44.5 20L39.5 20A1.5 1.5 0 0 0 38 21.5L38 80.5A1.5 1.5 0 0 0 39.5 82Z"/>
+</svg>

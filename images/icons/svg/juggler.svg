@@ -1,1 +1,24 @@
-<svg xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" x="0px" y="0px" viewBox="0 0 100 100"><g transform="translate(0,-952.36218)"><path d="m 48,958.36221 c 3.27818,0 6,2.69159 6,5.9332 0,3.2418 -2.72182,5.9333 -6,5.9333 -3.27818,0 -6,-2.6915 -6,-5.9333 0,-3.2416 2.72182,-5.9332 6,-5.9332 z m 16,4.9443 c 3.27818,0 6,2.69169 6,5.9333 0,3.2418 -2.72182,5.9333 -6,5.9333 -3.27818,0 -6,-2.6915 -6,-5.9333 0,-3.2416 2.72182,-5.9333 6,-5.9333 z m -32,2.96669 c 3.27818,0 6,2.6916 6,5.9333 0,3.24171 -2.72182,5.93321 -6,5.93321 -3.27818,0 -6,-2.6915 -6,-5.93321 0,-3.2417 2.72182,-5.9333 6,-5.9333 z m 41,10.8777 c 3.27818,0 6,2.6916 6,5.93321 0,3.2418 -2.72182,5.9333 -6,5.9333 -3.27818,0 -6,-2.6915 -6,-5.9333 0,-3.2416 2.72182,-5.93321 6,-5.93321 z m -21,2.9666 c 3.31371,0 6,2.6564 6,5.9333 0,3.2768 -2.68629,5.93321 -6,5.93321 -3.31371,0 -6,-2.6564 -6,-5.93321 0,-3.27689 2.68629,-5.9333 6,-5.9333 z m -25,4.9444 c 3.27818,0 6,2.6916 6,5.9333 0,3.2417 -2.72182,5.9332 -6,5.9332 -3.27818,0 -6,-2.6915 -6,-5.9332 0,-3.2417 2.72182,-5.9333 6,-5.9333 z m 33.34375,7.911 c 1.02071,0 2.56808,0.5781 3.0625,1.9469 l 3.0625,5.9023 5.09375,-5.9023 c 2.93715,-1.0771 4.58322,1.3687 3.0625,3.9555 l -7.15625,8.838 c -1.02072,0.9844 -3.04178,0.9844 -4.0625,0 l -4,-7.911 -0.0937,44.3451 c -1.02072,2.953 -4.07303,2.953 -5.09375,0 l 0,-23.6403 -5.125,0 0,23.6403 c -1.02072,2.953 -4.07303,2.953 -5.09375,0 l 0,-44.2832 -3.0625,8.838 c -1.02072,1.9688 -2.04963,2.945 -3.28125,2.565 l -10.09375,-3.2757 c -1.35434,-1.7392 -0.82296,-4.535 1.625,-4.5426 l 7.65625,2.1631 3.0625,-8.7144 c 0.77072,-2.216 2.05232,-3.9247 4.09375,-3.9247 l 16.34375,0 z" style="color:#000000;enable-background:accumulate;" fill="#000000" stroke="none" marker="none" visibility="visible" display="inline" overflow="visible"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="juggler-title">
+  <title id="juggler-title">Juggler</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Juggler</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Juggler</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A standing figure with both hands raised to the sides and three balls flying along a dashed arc above the head.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;juggler&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M57.5 48A7.5 7.5 0 0 1 42.5 48A7.5 7.5 0 0 1 57.5 48ZM56 60L56 77A6 6 0 0 1 44 77L44 60A6 6 0 0 1 56 60ZM53.58 80.79L45.58 96.79A4 4 0 0 1 38.42 93.21L46.42 77.21A4 4 0 0 1 53.58 80.79ZM53.58 77.21L61.58 93.21A4 4 0 0 1 54.42 96.79L46.42 80.79A4 4 0 0 1 53.58 77.21ZM49.79 64.58L35.79 71.58A4 4 0 0 1 32.21 64.42L46.21 57.42A4 4 0 0 1 49.79 64.58ZM31.4 70.34L22.4 60.34A3.5 3.5 0 0 1 27.6 55.66L36.6 65.66A3.5 3.5 0 0 1 31.4 70.34ZM53.79 57.42L67.79 64.42A4 4 0 0 1 64.21 71.58L50.21 64.58A4 4 0 0 1 53.79 57.42ZM63.4 65.66L72.4 55.66A3.5 3.5 0 0 1 77.6 60.34L68.6 70.34A3.5 3.5 0 0 1 63.4 65.66ZM29.35 28.95A7 7 0 0 1 15.35 28.95A7 7 0 0 1 29.35 28.95ZM57 16A7 7 0 0 1 43 16A7 7 0 0 1 57 16ZM84.65 28.95A7 7 0 0 1 70.65 28.95A7 7 0 0 1 84.65 28.95ZM29.86 19.77A38 38 0 0 1 38.26 15.86A2 2 0 0 1 39.49 19.66A34 34 0 0 0 31.98 23.17A2 2 0 0 1 29.86 19.77ZM61.74 15.86A38 38 0 0 1 70.14 19.77A2 2 0 0 1 68.02 23.17A34 34 0 0 0 60.51 19.66A2 2 0 0 1 61.74 15.86ZM12.37 46.71A38 38 0 0 1 15.29 36.54A2 2 0 0 1 18.94 38.17A34 34 0 0 0 16.33 47.27A2 2 0 0 1 12.37 46.71ZM84.71 36.54A38 38 0 0 1 87.63 46.71A2 2 0 0 1 83.67 47.27A34 34 0 0 0 81.06 38.17A2 2 0 0 1 84.71 36.54Z"/>
+</svg>

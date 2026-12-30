@@ -184,57 +184,37 @@ Releases are cut by CI from changesets, not by hand. See
 
 The following images were taken from [The Noun Project](https://thenounproject.com/) and [Game-Icons](https://game-icons.net/) under the [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) license:
 
-- Arrow by Kitty_Keks
 - Axe by Deemak Daksina
-- Circle by Prime Icons
-- Club by Natalia
 - Crossbow by Creaticca Creative Agency
 - Fire by Nabilauzwa
 - Fishing by Vectors Point
 - Flameworking by Jasmine Rae Friedrich
-- Harp by Marina Pugacheva
-- Horse Riding by Adrien Coquet
 - Ink by Justicon
 - Law by Denis Shumaylov
-- Love by Adrien Coquet
 - Mummy by Eucalyp
 - Perfume by Binpodo
 - Round Shield by Hea Poh Lin
-- Shield by Jamison Wieser
 - Ship by jenya
-- Ski by Brad Avison
-- Spear by sam maulidna
 - Sword by Kamal
 - Tree by kareemov1000
 - Viking Ship by Ben Davis
-- War Hammer by Kaylen Yul Lee
 - Water by Bhuvan
 - Water mill by Ben Davis
 - Wind by Andi Nur Abdillah
 - acting by Flatart
 - advice by Adrien Coquet
-- alchemy by Matthias Hartmann
 - astrology by abderraouf omara
 - brewery by Made x Made
 - cattle by Gleb Khorunzhiy
-- ceramics by Made
 - dagger by iconcheese
-- dance by Adrien Coquet
-- divination by Made x Made
 - dodge by Rflor
-- drawing by Nibras@design
-- heraldry by Joel McKinney
 - herb by ProSymbols
 - initiative by Maxim Basinski
 - jewel by pejyt
-- juggler by Orin zuu
-- jump by Adrien Coquet
 - leather by Amy Schwartz
-- longbow by Hamish
 - mathematics by annes curnio
 - mental by Ragesh PP
 - musician by corpus delicti
-- net by Made by Made
 - ninja by Adrien Coquet
 - padlock by thirddesign
 - pot boiling by Weltenraser
@@ -248,19 +228,15 @@ The following images were taken from [The Noun Project](https://thenounproject.c
 - tarot by monkik
 - textiles by ArmOkay
 - timber by jauhari
-- tracking by Adrien Coquet
-- weather by Creative Mania
 - whip by lastspark
 - woodworker by Pham Duy Phuong Hung
 - sack by Andrejs Kirma
 - Torch by Pixelicatom
 - Candle by Martin
 - boxes by Sarah
-- lance by parkjisun
 - Injury by HAMEL KHALED
 - break by ibrandify
 - hit by Guilherme Furtado
-- armor by Postcat Studio
 - Man Fainted by Gan Khoon Lay
 - bullseye by Creative Stall
 - blowgun by Peter Selinger
@@ -273,27 +249,68 @@ A number of icons were also produced by:
 - skol
 - willdabeast
 
-## Noun Project artwork
+## Heroic Lands artwork
 
-The following icons are adapted from [The Noun Project](https://thenounproject.com/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Their SVG framing and display size are adapted.
+The following icons are copies of the Heroic Lands art masters, version 0.1.6, drawn by Tom Rodriguez and released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Each has a `<name>.svg.yaml` record that names the master it copies.
 
-| Icon              | Source                                                              | Artist             |
-| ----------------- | ------------------------------------------------------------------- | ------------------ |
-| `agriculture.svg` | [Agriculture](https://thenounproject.com/icon/agriculture-1187379/) | Made               |
-| `anvil.svg`       | [Anvil](https://thenounproject.com/icon/anvil-1067023/)             | Nico Ilk           |
-| `engineering.svg` | [Engineering](https://thenounproject.com/icon/engineering-2086144/) | ProSymbols         |
-| `flail.svg`       | [Flail](https://thenounproject.com/icon/flail-22933/)               | Simon Henrotte     |
-| `hunting.svg`     | [Hunting](https://thenounproject.com/icon/hunting-3557883/)         | Gregor Cresnar     |
-| `masonry.svg`     | [Masonry](https://thenounproject.com/icon/masonry-3507849/)         | IconMark           |
-| `muscle.svg`      | [Muscle](https://thenounproject.com/icon/muscle-2703225/)           | Kieu Thi Kim Cuong |
-| `pegasus.svg`     | [Pegasus](https://thenounproject.com/icon/pegasus-3507441/)         | IconMark           |
-| `pentacle.svg`    | [Pentacle](https://thenounproject.com/icon/pentacle-96279/)         | Kyle Tezak         |
-| `polearm.svg`     | [Polearm](https://thenounproject.com/icon/polearm-819830/)          | Hamish             |
-| `scroll.svg`      | [Scroll](https://thenounproject.com/icon/scroll-308110/)            | stefano corradetti |
-| `stones.svg`      | [Stones](https://thenounproject.com/icon/stones-433003/)            | Mayur Bhat         |
-| `swimming.svg`    | [Swimming](https://thenounproject.com/icon/swimming-1340189/)       | Atif Arshad        |
-| `throw.svg`       | [Throw](https://thenounproject.com/icon/throw-2375/)                | Jakob Vogel        |
-| `unicorn.svg`     | [Unicorn](https://thenounproject.com/icon/unicorn-155946/)          | corpus delicti     |
+| Icon               | Master                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `agriculture.svg`  | [agriculture](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/agriculture.svg)   |
+| `alchemy.svg`      | [alchemy](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/alchemy.svg)           |
+| `animalcraft.svg`  | [animalcraft](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/animalcraft.svg)   |
+| `anvil.svg`        | [anvil](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/anvil.svg)               |
+| `armor.svg`        | [armor](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/armor.svg)               |
+| `arrow.svg`        | [arrow](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/arrow.svg)               |
+| `book.svg`         | [book](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/book.svg)                 |
+| `brewing.svg`      | [brewing](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/brewing.svg)           |
+| `cap.svg`          | [cap](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/cap.svg)                   |
+| `ceramics.svg`     | [ceramics](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/ceramics.svg)         |
+| `circle.svg`       | [circle](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/circle.svg)             |
+| `club.svg`         | [club](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/club.svg)                 |
+| `dance.svg`        | [dance](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/dance.svg)               |
+| `divination.svg`   | [divination](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/divination.svg)     |
+| `drawing.svg`      | [drawing](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/drawing.svg)           |
+| `engineering.svg`  | [engineering](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/engineering.svg)   |
+| `fangs.svg`        | [fangs](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/fangs.svg)               |
+| `flail.svg`        | [flail](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/flail.svg)               |
+| `glassworking.svg` | [glassworking](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/glassworking.svg) |
+| `hammer.svg`       | [hammer](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/hammer.svg)             |
+| `harp.svg`         | [harp](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/harp.svg)                 |
+| `heraldry.svg`     | [heraldry](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/heraldry.svg)         |
+| `hidework.svg`     | [hidework](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/hidework.svg)         |
+| `hood.svg`         | [hood](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/hood.svg)                 |
+| `horns.svg`        | [horns](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/horns.svg)               |
+| `horseriding.svg`  | [horseriding](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/horseriding.svg)   |
+| `hunting.svg`      | [hunting](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/hunting.svg)           |
+| `juggler.svg`      | [juggler](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/juggler.svg)           |
+| `jump.svg`         | [jump](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/jump.svg)                 |
+| `lance.svg`        | [lance](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/lance.svg)               |
+| `longbow.svg`      | [longbow](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/longbow.svg)           |
+| `lore.svg`         | [lore](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/lore.svg)                 |
+| `love.svg`         | [love](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/love.svg)                 |
+| `mace.svg`         | [mace](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/mace.svg)                 |
+| `masonry.svg`      | [masonry](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/masonry.svg)           |
+| `muscle.svg`       | [muscle](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/muscle.svg)             |
+| `net.svg`          | [net](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/net.svg)                   |
+| `pegasus.svg`      | [pegasus](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/pegasus.svg)           |
+| `pentacle.svg`     | [pentacle](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/pentacle.svg)         |
+| `piloting.svg`     | [piloting](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/piloting.svg)         |
+| `polearm.svg`      | [polearm](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/polearm.svg)           |
+| `psionics.svg`     | [psionics](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/psionics.svg)         |
+| `rhetoric.svg`     | [rhetoric](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/rhetoric.svg)         |
+| `runecraft.svg`    | [runecraft](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/runecraft.svg)       |
+| `scroll.svg`       | [scroll](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/scroll.svg)             |
+| `shield.svg`       | [shield](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/shield.svg)             |
+| `shoe.svg`         | [shoe](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/shoe.svg)                 |
+| `ski.svg`          | [ski](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/ski.svg)                   |
+| `spear.svg`        | [spear](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/spear.svg)               |
+| `stones.svg`       | [stones](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/stones.svg)             |
+| `swimming.svg`     | [swimming](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/swimming.svg)         |
+| `throw.svg`        | [throw](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/throw.svg)               |
+| `tracking.svg`     | [tracking](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/tracking.svg)         |
+| `unicorn.svg`      | [unicorn](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/unicorn.svg)           |
+| `warhammer.svg`    | [warhammer](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/warhammer.svg)       |
+| `weather.svg`      | [weather](https://github.com/HeroicLands/art/blob/v0.1.6/assets/masters/non-ai/icons/weather.svg)           |
 
 ## Font Awesome artwork
 

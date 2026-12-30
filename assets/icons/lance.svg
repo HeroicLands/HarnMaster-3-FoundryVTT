@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" x="0px" y="0px" viewBox="0 0 100 100" enable-background="new 0 0 100 100" xml:space="preserve"><g><path d="M19.3,77.1l-2.1,2.1l0.1,0.5L5.2,93.9c-0.4,0.5,0,1.1,0.5,1.1c0.1,0,0.3-0.1,0.4-0.2l14-12.3l0.7,0.2l2.1-2.1l-0.8-2.8   L19.3,77.1z"/><path d="M94.8,8.8c0.3-0.3,0.3-0.9,0-1.2l-2.3-2.3C92.3,5.1,92,5,91.8,5c-0.2,0-0.4,0.1-0.6,0.2L79.4,16c0,0-0.1,0.1-0.1,0.1   c-0.2-0.2-0.5-0.3-0.8-0.3c-0.3,0-0.6,0.1-0.8,0.3c-0.5,0.5-0.5,1.2,0,1.7l4.5,4.5c0.2,0.2,0.5,0.3,0.8,0.3c0.3,0,0.6-0.1,0.8-0.3   c0.4-0.4,0.5-1.2,0-1.6c0,0,0.1-0.1,0.1-0.1L94.8,8.8z"/><path d="M77.4,19.8l-9,9l-7-7c-0.3-0.3-0.8,0-0.6,0.4l-1.4,6.4c-1.2,4.4-3.5,8.4-6.6,11.8L21.6,76l1,0.3l0.9,0.2l0.2,0.9l0.3,1   l35.6-31.2c3.4-3.1,7.4-5.4,11.9-6.6l6.3-1.4c0.4,0.1,0.7-0.3,0.4-0.6l-7-7l9-9L77.4,19.8z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="lance-title">
+  <title id="lance-title">Lance</title>
+  <metadata id="hl-provenance">
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:hl="https://heroiclands.org/ns/1.0/" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Lance</rdf:li></rdf:Alt></dc:title>
+   <dc:creator><rdf:Seq><rdf:li>Tom Rodriguez</rdf:li></rdf:Seq></dc:creator>
+   <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Tom Rodriguez. CC-BY-SA 4.0</rdf:li></rdf:Alt></dc:rights>
+   <hl:license>CC-BY-SA-4.0</hl:license>
+   <hl:ai>False</hl:ai>
+   <hl:name>Lance</hl:name>
+   <Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/digitalCreation</Iptc4xmpExt:DigitalSourceType>
+   <hl:kind>icon</hl:kind>
+   <hl:subject>graphic</hl:subject>
+   <hl:description>A cavalry lance pointing up to the right, with a small leaf-shaped point, a long tapering shaft, a cone-shaped hand guard, a wrapped grip and a butt.</hl:description>
+   <dc:source>https://www.heroiclands.org/</dc:source>
+   <hl:processing>Drawn by scripts/icons/generate.mjs in this repository from the parameters of the &quot;lance&quot; icon and the shared look in scripts/icons/icons.spec.json. To change the icon, edit the specification and run the generator again.</hl:processing>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+</metadata>
+  <path fill="#000000" fill-rule="nonzero" d="M83.59 14.21A1 1 0 0 1 84.96 14.25L85.75 15.04A1 1 0 0 1 85.79 16.41L40.45 67.24A1 1 0 0 1 39 67.28L32.72 61A1 1 0 0 1 32.76 59.55L83.59 14.21ZM98.99 0.65A0.29 0.29 0 0 1 99.35 1.01L99.2 1.51L98.87 2.51L98.52 3.49L98.13 4.47L97.72 5.43L97.27 6.38L96.8 7.32L96.3 8.24L95.78 9.15L95.22 10.04L94.64 10.91L94.04 11.77L93.41 12.6L92.75 13.42L92.07 14.22L91.49 14.86A1 1 0 0 1 91.2 15.08L86.35 17.5A1 1 0 0 1 85.2 17.32L82.68 14.8A1 1 0 0 1 82.5 13.65L84.92 8.8A1 1 0 0 1 85.14 8.51L85.78 7.93L86.58 7.25L87.4 6.59L88.23 5.96L89.09 5.36L89.96 4.78L90.85 4.22L91.76 3.7L92.68 3.2L93.62 2.73L94.57 2.28L95.53 1.87L96.51 1.48L97.49 1.13L98.49 0.8L98.99 0.65ZM36.01 56.68A0.85 0.85 0 0 1 37.02 56.82L43.18 62.98A0.85 0.85 0 0 1 43.32 63.99L43.01 64.55L42.43 65.7L41.92 66.88L41.46 68.08L41.07 69.3L40.73 70.53L40.45 71.79L40.24 73.05L40.09 74.33L40 75.61L39.98 76.89L40.02 78.17L40.12 79.45L40.29 80.72L40.52 81.98L40.66 82.61A0.3 0.3 0 0 1 40.23 82.95L38.86 82.28L36.96 81.23L35.11 80.11L33.3 78.9L31.55 77.62L29.86 76.26L28.23 74.83L26.67 73.33L25.17 71.77L23.74 70.14L22.38 68.45L21.1 66.7L19.89 64.89L18.77 63.04L17.72 61.14L17.05 59.77A0.3 0.3 0 0 1 17.39 59.34L18.02 59.48L19.28 59.71L20.55 59.88L21.83 59.98L23.11 60.02L24.39 60L25.67 59.91L26.95 59.76L28.21 59.55L29.47 59.27L30.7 58.93L31.92 58.54L33.12 58.08L34.3 57.57L35.45 56.99L36.01 56.68ZM23.48 70.15A2 2 0 0 1 26.31 70.15L29.85 73.69A2 2 0 0 1 29.85 76.52L20.66 85.71A2 2 0 0 1 17.83 85.71L14.29 82.17A2 2 0 0 1 14.29 79.34L23.48 70.15ZM22 71.64L20.73 72.91L27.09 79.27L28.36 78L22 71.64ZM17.76 75.88L16.48 77.15L22.85 83.52L24.12 82.24L17.76 75.88ZM10.12 82.24A2.5 2.5 0 0 1 13.97 81.85L18.15 86.03A2.5 2.5 0 0 1 17.76 89.88L13.52 92.7A2.5 2.5 0 0 1 10.37 92.39L7.61 89.63A2.5 2.5 0 0 1 7.3 86.48L10.12 82.24Z"/>
+</svg>
