@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2024-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Import Modules
 import { HarnMasterActor } from "./actor/actor.js";
 import { HarnMasterCharacterSheet } from "./actor/character-sheet.js";

@@ -35,7 +35,7 @@ jobs:
         # and the shared workflow creates it on the first run. A project cannot
         # be renamed later without losing its deployment history, so the name is
         # settled here once.
-        uses: HeroicLands/.github/.gitea/workflows/deploy-package-site.yml@30013f1c51f6b593d39730d285c891dfeaf83145 # main
+        uses: HeroicLands/.github/.gitea/workflows/deploy-package-site.yml@c2d4de80d1b8946bba35dbece1f3fc94c5e59fa6 # main
         with:
             project: hm3-site
         # Passed by name, never `secrets: inherit` — inheriting would hand a

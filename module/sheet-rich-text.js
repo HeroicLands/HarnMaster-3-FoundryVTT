@@ -1,4 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2026-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 const FIELDS = new Set(["system.description", "system.biography"]);
 const baselines = new WeakMap();
 const watched = new WeakSet();

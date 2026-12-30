@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2026-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 /**
  * Decides the roll mode a roll's chat message uses, so that listed rolls made as
  * Public Rolls are made blind.

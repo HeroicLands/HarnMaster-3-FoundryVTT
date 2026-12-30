@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2026-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 /**
  * Every image the system ships, from the Foundry path it is stored under in
  * `images/` to the one it has in the flat `icons/` and `images/` directories.

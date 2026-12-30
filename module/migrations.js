@@ -1,3 +1,7 @@
+// This file is part of HeroicLands.
+// Copyright (c) 2024-2027 Tom Rodriguez ("Toasty") — <toasty@heroiclands.org>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { ART_PATHS } from "./art-paths.js";
 
 /** Worlds stamped below this version run the legacy actor, item, scene and compendium steps. */
