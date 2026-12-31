@@ -21,7 +21,12 @@ jobs:
         name: No AI attribution
         runs-on: light
         steps:
-            # Needs no checkout: the subjects are the pull request, not the tree.
+            # The attribution step needs no checkout: its subjects are the pull request, not the tree.
             - uses: HeroicLands/.github/actions/no-attribution@c2d4de80d1b8946bba35dbece1f3fc94c5e59fa6 # main
               with:
                   token: ${{ github.token }}
+            # GitHub workflows only publish. This required job holds
+            # .github/workflows/ to .gitea/github-publish-only.json, so a test,
+            # lint or check added on GitHub blocks the merge.
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - uses: HeroicLands/.github/actions/github-publish-only@56118ddc74e2a4f3c7c3a754833df37490966a5e
