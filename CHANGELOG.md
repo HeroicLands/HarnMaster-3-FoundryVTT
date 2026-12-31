@@ -1,5 +1,15 @@
 # hm3
 
+## 1.7.2
+
+Update package-build to 25.13.34.
+
+Update package-build to 25.13.35.
+
+Update the file headers to 2027.
+
+**Icons** — Skills, equipment, and other items display updated Heroic Lands icons.
+
 ## 1.7.1
 
 **Characters and sheets**
